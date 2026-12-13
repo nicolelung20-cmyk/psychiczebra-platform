@@ -17,9 +17,13 @@ contract AssetEvidenceRegistryTest {
     bytes32 private constant EVIDENCE = keccak256("evidence-file");
     bytes32 private constant METADATA = keccak256("metadata-json");
 
-    function setUp() public { registry = new AssetEvidenceRegistry(); }
+    function setUp() public {
+        registry = new AssetEvidenceRegistry();
+    }
 
-    function testOwnerIsDeployer() public view { require(registry.owner() == address(this), "wrong owner"); }
+    function testOwnerIsDeployer() public view {
+        require(registry.owner() == address(this), "wrong owner");
+    }
 
     function testOwnerCanRecordAndReadEvidence() public {
         vm.warp(1_800_000_000);

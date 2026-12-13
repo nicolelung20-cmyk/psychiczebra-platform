@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import { isOwnerEmail } from "@/src/owner-access.js";
+import { isOwnerEmail } from "@/src/owner-access";
 import { type NextRequest, NextResponse } from "next/server";
 
 function isProtectedPath(pathname: string) {

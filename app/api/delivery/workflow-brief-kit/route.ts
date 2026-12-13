@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
+  isWorkflowBriefKitLineItems,
   isWorkflowBriefKitPaymentLink,
   WORKFLOW_BRIEF_KIT_PRICE_CENTS,
   WORKFLOW_BRIEF_KIT_PRODUCT_ID,
@@ -71,16 +72,9 @@ export async function GET(request: Request) {
     if (!itemsResponse.ok) return fail("The purchased item could not be verified. Contact support with your receipt.", 503);
 
     const items = await itemsResponse.json() as StripeLineItems;
-    const lineItems = items.data ?? [];
-    const ownsKit = lineItems.length === 1 && lineItems[0].price?.product !== undefined && (() => {
-      const product = lineItems[0].price?.product;
-      const productId = typeof product === "string" ? product : product?.id;
-      return productId === WORKFLOW_BRIEF_KIT_PRODUCT_ID &&
-        lineItems[0].price?.unit_amount === WORKFLOW_BRIEF_KIT_PRICE_CENTS &&
-        lineItems[0].amount_total === WORKFLOW_BRIEF_KIT_PRICE_CENTS &&
-        lineItems[0].quantity === 1;
-    })();
-    if (!ownsKit) return fail("This checkout does not include the Workflow Brief Kit.", 403);
+    if (!isWorkflowBriefKitLineItems(items.data)) {
+      return fail("This checkout does not include the Workflow Brief Kit.", 403);
+    }
 
     // The revenue_transactions table records payment, not delivery. Keep the
     // payment status accurate; delivery is the authenticated attachment response.

@@ -6,7 +6,6 @@ import {
   isWorkflowBriefKitLineItems,
   isWorkflowBriefKitPaymentLink,
   WORKFLOW_BRIEF_KIT_PRICE_CENTS,
-  WORKFLOW_BRIEF_KIT_PRODUCT_ID,
 } from "@/lib/workflow-brief-kit-config.js";
 
 export const runtime = "nodejs";

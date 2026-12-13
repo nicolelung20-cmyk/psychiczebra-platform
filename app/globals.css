@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --ash: #a9afa9;
-  --black: #0b0d0c;
-  --cream: #f2efe8;
-  --forest: #11251d;
-  --line: rgba(242, 239, 232, 0.16);
-  --lime: #d5ff60;
-  --moss: #1b3429;
-  --paper: #e8e5dd;
+  --ash: #aab1bb;
+  --black: #111318;
+  --cream: #edf0f4;
+  --forest: #1a1e25;
+  --line: rgba(226, 232, 240, 0.16);
+  --lime: #c7cdd6;
+  --moss: #2a3039;
+  --paper: #e5e8ed;
 }
 
 * {
@@ -181,7 +181,7 @@ h1 {
 }
 
 .button-primary:hover {
-  background: #e3ff94;
+  background: #e3e7ed;
 }
 
 .button:focus-visible,
@@ -318,7 +318,7 @@ h3 {
 }
 
 .engagement-section .section-kicker {
-  color: #386548;
+  color: #5f6875;
 }
 
 .engagement-heading > p {
@@ -345,7 +345,7 @@ h3 {
 }
 
 .package-topline p {
-  color: #254d35;
+  color: #424a56;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 29px;
   letter-spacing: -0.05em;
@@ -385,14 +385,14 @@ h3 {
 
 .package-card li::before,
 .fit-content li::before {
-  color: #356746;
+  color: #5b6572;
   content: "↗";
   left: 0;
   position: absolute;
 }
 
 .package-card a {
-  color: #244b34;
+  color: #404854;
   font-size: 12px;
   font-weight: 700;
   margin-top: auto;
@@ -669,3 +669,5 @@ h3 {
 .legal-updated {
   color: var(--ash);
 }
+
+.checkout-status{display:block;margin-top:auto;padding-top:18px;border-top:1px solid #cccec5;color:#5c6470;font-size:12px;font-weight:700;line-height:1.5}

@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { isValidStripeWebhookSignature } from "@/lib/stripe-webhook-signature.js";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
@@ -8,19 +8,6 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function isValidSignature(signature: string | null, body: string, secret: string) {
-  if (!signature) return false;
-  const parts = Object.fromEntries(signature.split(",").map((part) => {
-    const [key, value] = part.split("=");
-    return [key, value];
-  }));
-  const timestamp = parts.t;
-  const received = parts.v1;
-  if (!timestamp || !received || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
-  return received.length === expected.length && timingSafeEqual(Buffer.from(received), Buffer.from(expected));
-}
 
 type CheckoutSession = {
   id?: string;
@@ -59,7 +46,7 @@ export async function POST(request: Request) {
   const webhookSecret = event.livemode
     ? process.env.STRIPE_PRODUCT_WEBHOOK_SECRET
     : process.env.STRIPE_PRODUCT_TEST_WEBHOOK_SECRET;
-  if (!webhookSecret || !isValidSignature(request.headers.get("stripe-signature"), body, webhookSecret)) {
+  if (!webhookSecret || !isValidStripeWebhookSignature(request.headers.get("stripe-signature"), body, webhookSecret)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
   }
 

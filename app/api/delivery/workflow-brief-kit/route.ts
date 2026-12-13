@@ -1,13 +1,15 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-import { WORKFLOW_BRIEF_KIT } from "@/lib/workflow-brief-kit";
+import {
+  isWorkflowBriefKitPaymentLink,
+  WORKFLOW_BRIEF_KIT_PRICE_CENTS,
+  WORKFLOW_BRIEF_KIT_PRODUCT_ID,
+} from "@/lib/workflow-brief-kit-config.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const PAYMENT_LINK_ID = "plink_1UGfrw0t6SDBlU8gNn6N5MwR";
-const PRODUCT_ID = "prod_VHEKO9lALM6JKQ";
-const PRICE_CENTS = 4700;
 
 type StripeSession = {
   id?: string;
@@ -25,6 +27,7 @@ type StripeSession = {
 type StripeLineItems = {
   data?: Array<{
     amount_total?: number;
+    quantity?: number;
     price?: { product?: string | { id?: string } | null; unit_amount?: number | null };
   }>;
 };
@@ -54,8 +57,8 @@ export async function GET(request: Request) {
       session.status !== "complete" ||
       session.payment_status !== "paid" ||
       session.mode !== "payment" ||
-      session.payment_link !== PAYMENT_LINK_ID ||
-      session.amount_total !== PRICE_CENTS ||
+      !isWorkflowBriefKitPaymentLink(session.payment_link) ||
+      session.amount_total !== WORKFLOW_BRIEF_KIT_PRICE_CENTS ||
       session.currency !== "usd"
     ) {
       return fail("This order is not confirmed as a paid Workflow Brief Kit purchase.", 403);
@@ -68,15 +71,19 @@ export async function GET(request: Request) {
     if (!itemsResponse.ok) return fail("The purchased item could not be verified. Contact support with your receipt.", 503);
 
     const items = await itemsResponse.json() as StripeLineItems;
-    const ownsKit = (items.data ?? []).some((item) => {
-      const product = item.price?.product;
+    const lineItems = items.data ?? [];
+    const ownsKit = lineItems.length === 1 && lineItems[0].price?.product !== undefined && (() => {
+      const product = lineItems[0].price?.product;
       const productId = typeof product === "string" ? product : product?.id;
-      return productId === PRODUCT_ID && item.price?.unit_amount === PRICE_CENTS;
-    });
+      return productId === WORKFLOW_BRIEF_KIT_PRODUCT_ID &&
+        lineItems[0].price?.unit_amount === WORKFLOW_BRIEF_KIT_PRICE_CENTS &&
+        lineItems[0].amount_total === WORKFLOW_BRIEF_KIT_PRICE_CENTS &&
+        lineItems[0].quantity === 1;
+    })();
     if (!ownsKit) return fail("This checkout does not include the Workflow Brief Kit.", 403);
 
-    // Best-effort idempotent fulfillment record. Delivery remains gated by Stripe's
-    // live session and line-item verification even if the database is temporarily unavailable.
+    // The revenue_transactions table records payment, not delivery. Keep the
+    // payment status accurate; delivery is the authenticated attachment response.
     try {
       const supabase = createServiceClient();
       const paymentIntent = typeof session.payment_intent === "string"
@@ -87,17 +94,18 @@ export async function GET(request: Request) {
         stripe_payment_intent_id: paymentIntent,
         email: session.customer_details?.email ?? session.customer_email ?? null,
         product: "Elevat Workflow Brief Kit",
-        amount_cents: PRICE_CENTS,
+        amount_cents: WORKFLOW_BRIEF_KIT_PRICE_CENTS,
         currency: "usd",
-        status: "delivered",
+        status: "paid",
         updated_at: new Date().toISOString(),
       }, { onConflict: "stripe_session_id" });
-      if (error) console.error("Verified kit delivery record failed.");
+      if (error) console.error("Verified kit payment reconciliation record failed.");
     } catch {
-      console.error("Verified kit delivery record unavailable.");
+      console.error("Verified kit payment reconciliation record unavailable.");
     }
 
-    return new Response(WORKFLOW_BRIEF_KIT, {
+    const workbook = await readFile(resolve(process.cwd(), "kit/workflow-brief-kit.md"), "utf8");
+    return new Response(workbook, {
       status: 200,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",

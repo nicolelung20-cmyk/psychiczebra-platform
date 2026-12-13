@@ -36,3 +36,16 @@ test("the delivered workbook is the five-step customer product", async () => {
   assert.match(workbook, /Readiness checklist/);
   assert.doesNotMatch(workbook, /## 1\. The revenue loop/);
 });
+
+test("rejects a different Stripe price even when product and total match", () => {
+  const valid = [{
+    amount_total: 4700,
+    quantity: 1,
+    price: { id: "price_1UGfrm0t6SDBlU8genTsVpTP", product: "prod_VHEKO9lALM6JKQ", unit_amount: 4700 },
+  }];
+  assert.equal(isWorkflowBriefKitLineItems(valid), true);
+  assert.equal(isWorkflowBriefKitLineItems([{
+    ...valid[0],
+    price: { ...valid[0].price, id: "price_wrong" },
+  }]), false);
+});

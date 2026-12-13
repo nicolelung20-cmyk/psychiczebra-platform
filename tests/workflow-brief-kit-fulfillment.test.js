@@ -30,6 +30,7 @@ test("accepts exactly one $47 line item for the exact live product and price", (
   assert.equal(isWorkflowBriefKitLineItems([{ ...liveLineItem, price: { ...liveLineItem.price, id: "price_wrong" } }]), false);
   assert.equal(isWorkflowBriefKitLineItems([{ ...liveLineItem, price: { ...liveLineItem.price, product: "prod_wrong" } }]), false);
   assert.equal(isWorkflowBriefKitLineItems(null), false);
+  assert.equal(isWorkflowBriefKitLineItems([null]), false);
 });
 
 test("resolves the existing live account and preserves both live checkout links", () => {

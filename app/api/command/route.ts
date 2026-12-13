@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceClient, createUserClient } from "@/lib/supabase/server";
 import { routeCommand } from "@/src/command-router";
 import { attachHeartbeatStatus } from "@/src/command-snapshot";
-import { isOwnerEmail } from "@/src/owner-access.js";
+import { isOwnerEmail } from "@/src/owner-access";
 
 export const dynamic = "force-dynamic";
 

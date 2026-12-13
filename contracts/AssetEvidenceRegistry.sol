@@ -15,13 +15,7 @@ contract AssetEvidenceRegistry {
 
     mapping(bytes32 => Evidence) private evidenceByAssetId;
 
-    event EvidenceRecorded(
-        bytes32 indexed assetId,
-        bytes32 evidenceHash,
-        bytes32 metadataHash,
-        address indexed recorder,
-        uint64 recordedAt
-    );
+    event EvidenceRecorded(bytes32 indexed assetId, bytes32 evidenceHash, bytes32 metadataHash, address indexed recorder, uint64 recordedAt);
     event EvidenceRevoked(bytes32 indexed assetId, address indexed revoker, uint64 revokedAt);
 
     error NotOwner();
@@ -40,23 +34,15 @@ contract AssetEvidenceRegistry {
     }
 
     /// @dev Store hashes only. Keep names, addresses, deeds, invoices and personal data off-chain.
-    function recordEvidence(
-        bytes32 assetId,
-        bytes32 evidenceHash,
-        bytes32 metadataHash
-    ) external onlyOwner {
+    function recordEvidence(bytes32 assetId, bytes32 evidenceHash, bytes32 metadataHash) external onlyOwner {
         if (assetId == bytes32(0) || evidenceHash == bytes32(0) || metadataHash == bytes32(0)) {
             revert ZeroValue();
         }
         if (evidenceByAssetId[assetId].recordedAt != 0) revert AlreadyRecorded();
 
         uint64 timestamp = uint64(block.timestamp);
-        evidenceByAssetId[assetId] = Evidence({
-            evidenceHash: evidenceHash,
-            metadataHash: metadataHash,
-            recordedAt: timestamp,
-            revoked: false
-        });
+        evidenceByAssetId[assetId] =
+            Evidence({evidenceHash: evidenceHash, metadataHash: metadataHash, recordedAt: timestamp, revoked: false});
 
         emit EvidenceRecorded(assetId, evidenceHash, metadataHash, msg.sender, timestamp);
     }

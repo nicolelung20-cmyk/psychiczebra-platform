@@ -15,7 +15,9 @@ contract AssetEvidenceRegistry {
 
     mapping(bytes32 => Evidence) private evidenceByAssetId;
 
-    event EvidenceRecorded(bytes32 indexed assetId, bytes32 evidenceHash, bytes32 metadataHash, address indexed recorder, uint64 recordedAt);
+    event EvidenceRecorded(
+        bytes32 indexed assetId, bytes32 evidenceHash, bytes32 metadataHash, address indexed recorder, uint64 recordedAt
+    );
     event EvidenceRevoked(bytes32 indexed assetId, address indexed revoker, uint64 revokedAt);
 
     error NotOwner();

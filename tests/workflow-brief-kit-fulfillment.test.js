@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { createHmac } from "node:crypto";
+import { isValidStripeWebhookSignature } from "../lib/stripe-webhook-signature.js";
 import {
   isWorkflowBriefKitLineItems,
   isWorkflowBriefKitPaymentLink,
@@ -90,4 +92,26 @@ test("the delivered workbook is the five-step customer product", async () => {
   assert.match(workbook, /Step 5\. Write the one-page Workflow Brief/);
   assert.match(workbook, /Readiness checklist/);
   assert.doesNotMatch(workbook, /## 1\. The revenue loop/);
+});
+
+test("validates any matching v1 signature when Stripe sends multiple signatures", () => {
+  const secret = "whsec_test_secret";
+  const body = JSON.stringify({ id: "evt_test", type: "checkout.session.completed" });
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
+  const signature = `t=${timestamp},v1=${"0".repeat(64)},v0=legacy,v1=${expected}`;
+  assert.equal(isValidStripeWebhookSignature(signature, body, secret), true);
+});
+
+test("rejects stale, malformed, duplicated-timestamp, and invalid webhook signatures", () => {
+  const secret = "whsec_test_secret";
+  const body = "{}";
+  const stale = String(Math.floor(Date.now() / 1000) - 301);
+  const fresh = String(Math.floor(Date.now() / 1000));
+  const expected = createHmac("sha256", secret).update(`${fresh}.${body}`).digest("hex");
+  assert.equal(isValidStripeWebhookSignature(`t=${stale},v1=${expected}`, body, secret), false);
+  assert.equal(isValidStripeWebhookSignature(`t=not-a-time,v1=${expected}`, body, secret), false);
+  assert.equal(isValidStripeWebhookSignature(`t=${fresh},t=${fresh},v1=${expected}`, body, secret), false);
+  assert.equal(isValidStripeWebhookSignature(`t=${fresh},v1=${"z".repeat(64)}`, body, secret), false);
+  assert.equal(isValidStripeWebhookSignature(null, body, secret), false);
 });

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EAI — Elevated AI | Executive AI Implementation",
+  title: "ELEVAT | AI Workflows and Digital Systems",
   description:
-    "AI implementation engagements for executive teams ready to move from strategy to responsible action.",
+    "Practical AI workflows, digital products, and business automation for people building businesses.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

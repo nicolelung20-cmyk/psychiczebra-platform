@@ -1,6 +1,11 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import {
+  isWorkflowBriefKitPaymentLink,
+  WORKFLOW_BRIEF_KIT_PRICE_CENTS,
+  WORKFLOW_BRIEF_KIT_PRODUCT_ID,
+} from "@/lib/workflow-brief-kit-config.js";
 
 function validSignature(signature: string | null, body: string, secret: string) {
   if (!signature) return false;
@@ -80,9 +85,13 @@ export async function POST(request: Request) {
       // One-time Workflow Brief Kit orders use the existing minimal revenue ledger.
       // Do this before subscription/customer reconciliation: Payment Links may not
       // create a Stripe Customer, and delivery must depend on a confirmed payment.
-      if (session.payment_link === "plink_1UGfrw0t6SDBlU8gNn6N5MwR" ||
-          session.metadata?.product_sku === "workflow-brief-kit") {
-        if (session.mode !== "payment" || session.amount_total !== 4700 || session.currency !== "usd") {
+      if (isWorkflowBriefKitPaymentLink(session.payment_link)) {
+        if (
+          session.mode !== "payment" ||
+          session.amount_total !== WORKFLOW_BRIEF_KIT_PRICE_CENTS ||
+          session.currency !== "usd" ||
+          (session.metadata?.product_id && session.metadata.product_id !== WORKFLOW_BRIEF_KIT_PRODUCT_ID)
+        ) {
           throw new Error("Workflow Brief Kit checkout does not match the expected one-time USD price.");
         }
         const paymentIntentId = typeof session.payment_intent === "string"

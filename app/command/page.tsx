@@ -116,7 +116,7 @@ export default function CommandPage() {
           <h1>AI COMMAND CENTER</h1>
           <p>One place to direct the system.</p>
         </div>
-        <span className={`${styles.live} ${status === "Live" ? styles.liveOn : ""}`}>● {status}</span>
+        <div className={styles.headerActions}>{status === "Sign in required" && <a className={styles.signIn} href="/login?next=/command">Owner sign in</a>}<span className={`${styles.live} ${status === "Live" ? styles.liveOn : ""}`}>● {status}</span></div>
       </header>
 
       <section className={styles.metrics} aria-label="Revenue and product metrics">
@@ -281,6 +281,7 @@ export default function CommandPage() {
 
       <nav className={styles.nav} aria-label="Command navigation">
         <a className={styles.active} href="/command">Home</a>
+        <a href="/hermes">Hermes</a>
         <a href="/command#projects">Projects</a>
         <a href="/command#agents">Agents</a>
         <a href="/command#me">Me</a>

@@ -8,7 +8,7 @@ export default async function DeliveryPage({
   searchParams: Promise<{ session_id?: string }>;
 }) {
   const { session_id: sessionId } = await searchParams;
-  const validSession = typeof sessionId === "string" && /^cs_live_[A-Za-z0-9]+$/.test(sessionId);
+  const validSession = typeof sessionId === "string" && /^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId);
 
   return (
     <main className="site-shell" style={{ maxWidth: 760, paddingTop: 64, paddingBottom: 96 }}>
@@ -16,7 +16,7 @@ export default async function DeliveryPage({
       <h1>{validSession ? "Your Workflow Brief Kit" : "Find your secure delivery link"}</h1>
       <p className="hero-lede">
         {validSession
-          ? "Download is unlocked only after Stripe confirms a completed, paid purchase of the Workflow Brief Kit. The download request verifies your order directly with Stripe."
+          ? "Download is unlocked only after Stripe confirms a completed, paid purchase of the Workflow Brief Kit. The download request verifies your order directly with the matching live or test Stripe account."
           : "Open this page from the post-checkout confirmation link. If you completed checkout, use the same browser session or the link in your confirmation."}
       </p>
       {validSession ? (

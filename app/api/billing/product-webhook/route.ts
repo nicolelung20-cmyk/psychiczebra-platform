@@ -1,26 +1,13 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { isValidStripeWebhookSignature } from "@/lib/stripe-webhook-signature.js";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import {
+  isWorkflowBriefKitPaymentLink,
+  resolveWorkflowBriefKitStripeConfig,
+} from "@/lib/workflow-brief-kit-config.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const PAYMENT_LINK_ID = "plink_1UGfrw0t6SDBlU8gNn6N5MwR";
-const PRODUCT_ID = "prod_VHEKO9lALM6JKQ";
-const PRICE_CENTS = 4700;
-
-function isValidSignature(signature: string | null, body: string, secret: string) {
-  if (!signature) return false;
-  const parts = Object.fromEntries(signature.split(",").map((part) => {
-    const [key, value] = part.split("=");
-    return [key, value];
-  }));
-  const timestamp = parts.t;
-  const received = parts.v1;
-  if (!timestamp || !received || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
-  return received.length === expected.length && timingSafeEqual(Buffer.from(received), Buffer.from(expected));
-}
 
 type CheckoutSession = {
   id?: string;
@@ -36,15 +23,15 @@ type CheckoutSession = {
   customer_email?: string | null;
 };
 
-type StripeEvent = { id?: string; type?: string; data?: { object?: CheckoutSession } };
+type StripeEvent = {
+  id?: string;
+  type?: string;
+  livemode?: boolean;
+  data?: { object?: CheckoutSession };
+};
 
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_PRODUCT_WEBHOOK_SECRET;
   const body = await request.text();
-  if (!secret || !isValidSignature(request.headers.get("stripe-signature"), body, secret)) {
-    return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
-  }
-
   let event: StripeEvent;
   try {
     event = JSON.parse(body) as StripeEvent;
@@ -52,14 +39,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid event payload." }, { status: 400 });
   }
 
-  if (!event.id || !event.type) return NextResponse.json({ error: "Invalid event envelope." }, { status: 400 });
+  if (!event.id || !event.type || typeof event.livemode !== "boolean") {
+    return NextResponse.json({ error: "Invalid event envelope." }, { status: 400 });
+  }
+
+  const webhookSecret = event.livemode
+    ? process.env.STRIPE_PRODUCT_WEBHOOK_SECRET
+    : process.env.STRIPE_PRODUCT_TEST_WEBHOOK_SECRET;
+  if (!webhookSecret || !isValidStripeWebhookSignature(request.headers.get("stripe-signature"), body, webhookSecret)) {
+    return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
+  }
+
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
     return NextResponse.json({ received: true, ignored: true });
   }
 
   const session = event.data?.object;
   if (!session?.id) return NextResponse.json({ error: "Missing Checkout Session." }, { status: 400 });
-  if (session.payment_link !== PAYMENT_LINK_ID && session.metadata?.product_sku !== "workflow-brief-kit") {
+
+  const stripe = resolveWorkflowBriefKitStripeConfig(session.id);
+  if (!stripe) {
+    if (session.metadata?.product_sku === "workflow-brief-kit") {
+      return NextResponse.json({ error: "Workflow Brief Kit Stripe mode is not configured." }, { status: 503 });
+    }
+    return NextResponse.json({ received: true, ignored: true });
+  }
+  if ((stripe.mode === "live") !== event.livemode) {
+    return NextResponse.json({ error: "Webhook mode does not match Checkout Session mode." }, { status: 400 });
+  }
+
+  if (!isWorkflowBriefKitPaymentLink(session.payment_link, stripe)) {
     return NextResponse.json({ received: true, ignored: true });
   }
   if (session.payment_status !== "paid") {
@@ -68,9 +77,9 @@ export async function POST(request: Request) {
   if (
     session.status !== "complete" ||
     session.mode !== "payment" ||
-    session.amount_total !== PRICE_CENTS ||
+    session.amount_total !== stripe.priceCents ||
     session.currency !== "usd" ||
-    (session.metadata?.product_id && session.metadata.product_id !== PRODUCT_ID)
+    (session.metadata?.product_id && session.metadata.product_id !== stripe.productId)
   ) {
     return NextResponse.json({ error: "Paid session does not match the expected product and price." }, { status: 400 });
   }
@@ -86,7 +95,7 @@ export async function POST(request: Request) {
       stripe_payment_intent_id: paymentIntentId,
       email: session.customer_details?.email ?? session.customer_email ?? null,
       product: "Elevat Workflow Brief Kit",
-      amount_cents: PRICE_CENTS,
+      amount_cents: stripe.priceCents,
       currency: "usd",
       status: "paid",
       updated_at: new Date().toISOString(),
@@ -94,7 +103,6 @@ export async function POST(request: Request) {
     if (error) throw error;
     return NextResponse.json({ received: true, payment_confirmed: true, product: "workflow-brief-kit" });
   } catch {
-    // A 500 asks Stripe to retry; do not acknowledge a payment record that failed.
     return NextResponse.json({ error: "Could not record confirmed payment." }, { status: 500 });
   }
 }

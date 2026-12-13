@@ -1,13 +1,14 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import {
+  isWorkflowBriefKitPaymentLink,
+  WORKFLOW_BRIEF_KIT_PRICE_CENTS,
+  WORKFLOW_BRIEF_KIT_PRODUCT_ID,
+} from "@/lib/workflow-brief-kit-config.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const PAYMENT_LINK_ID = "plink_1UGfrw0t6SDBlU8gNn6N5MwR";
-const PRODUCT_ID = "prod_VHEKO9lALM6JKQ";
-const PRICE_CENTS = 4700;
 
 function isValidSignature(signature: string | null, body: string, secret: string) {
   if (!signature) return false;
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
 
   const session = event.data?.object;
   if (!session?.id) return NextResponse.json({ error: "Missing Checkout Session." }, { status: 400 });
-  if (session.payment_link !== PAYMENT_LINK_ID && session.metadata?.product_sku !== "workflow-brief-kit") {
+  if (!isWorkflowBriefKitPaymentLink(session.payment_link)) {
     return NextResponse.json({ received: true, ignored: true });
   }
   if (session.payment_status !== "paid") {
@@ -68,9 +69,9 @@ export async function POST(request: Request) {
   if (
     session.status !== "complete" ||
     session.mode !== "payment" ||
-    session.amount_total !== PRICE_CENTS ||
+    session.amount_total !== WORKFLOW_BRIEF_KIT_PRICE_CENTS ||
     session.currency !== "usd" ||
-    (session.metadata?.product_id && session.metadata.product_id !== PRODUCT_ID)
+    (session.metadata?.product_id && session.metadata.product_id !== WORKFLOW_BRIEF_KIT_PRODUCT_ID)
   ) {
     return NextResponse.json({ error: "Paid session does not match the expected product and price." }, { status: 400 });
   }
@@ -86,7 +87,7 @@ export async function POST(request: Request) {
       stripe_payment_intent_id: paymentIntentId,
       email: session.customer_details?.email ?? session.customer_email ?? null,
       product: "Elevat Workflow Brief Kit",
-      amount_cents: PRICE_CENTS,
+      amount_cents: WORKFLOW_BRIEF_KIT_PRICE_CENTS,
       currency: "usd",
       status: "paid",
       updated_at: new Date().toISOString(),

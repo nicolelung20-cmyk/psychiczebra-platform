@@ -14,6 +14,9 @@ async function parseCheckoutRequest(request: Request): Promise<CheckoutRequest> 
 }
 
 export async function POST(request: Request) {
+  if (process.env.VERCEL_ENV !== "production") {
+    return NextResponse.json({ error: "Live billing checkout is disabled outside production." }, { status: 403 });
+  }
   const accessToken = request.headers.get("authorization")?.replace(/^Bearer\s+/, "");
   if (!accessToken) return NextResponse.json({ error: "Please sign in to upgrade." }, { status: 401 });
   const stripeKey = process.env.STRIPE_SECRET_KEY;

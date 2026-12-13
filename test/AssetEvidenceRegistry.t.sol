@@ -28,9 +28,9 @@ contract AssetEvidenceRegistryTest {
     function testOwnerCanRecordAndReadEvidence() public {
         vm.warp(1_800_000_000);
         registry.recordEvidence(ASSET, EVIDENCE, METADATA);
-        (bytes32 e, bytes32 m, uint64 recordedAt, bool revoked) = registry.getEvidence(ASSET);
-        require(e == EVIDENCE && m == METADATA, "hash mismatch");
-        require(recordedAt == 1_800_000_000 && !revoked, "timestamp/status mismatch");
+        AssetEvidenceRegistry.Evidence memory evidence = registry.getEvidence(ASSET);
+        require(evidence.evidenceHash == EVIDENCE && evidence.metadataHash == METADATA, "hash mismatch");
+        require(evidence.recordedAt == 1_800_000_000 && !evidence.revoked, "timestamp/status mismatch");
     }
 
     function testNonOwnerCannotRecord() public {
@@ -60,8 +60,8 @@ contract AssetEvidenceRegistryTest {
     function testRevocationIsVisibleAndCannotRepeat() public {
         registry.recordEvidence(ASSET, EVIDENCE, METADATA);
         registry.revokeEvidence(ASSET);
-        (,,, bool revoked) = registry.getEvidence(ASSET);
-        require(revoked, "not revoked");
+        AssetEvidenceRegistry.Evidence memory evidence = registry.getEvidence(ASSET);
+        require(evidence.revoked, "not revoked");
         vm.expectRevert(AssetEvidenceRegistry.AlreadyRevoked.selector);
         registry.revokeEvidence(ASSET);
     }

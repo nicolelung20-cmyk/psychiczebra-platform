@@ -1,253 +1,108 @@
 import { AttributionCapture } from "@/components/attribution-capture";
-import { paymentLinks } from "@/lib/payment-links";
-
-const packages = [
-  {
-    name: "Executive AI Readiness Sprint",
-    investment: "$5k",
-    duration: "2 weeks",
-    description:
-      "For leadership teams that know AI matters but haven't agreed where to start. You leave with one priority workflow and a 90-day plan.",
-    includes: ["Stakeholder workshop", "Workflow and data-risk assessment", "Prioritized use-case brief", "90-day roadmap"],
-  },
-  {
-    name: "Priority Workflow Pilot",
-    investment: "$10k",
-    duration: "3–4 weeks",
-    description:
-      "Everything in the Sprint, plus a working prototype of your top workflow, so your team tests AI on real work before committing further.",
-    includes: ["Sprint deliverables", "One workflow configured or prototyped", "Acceptance criteria and baseline metrics", "Team enablement session"],
-  },
-  {
-    name: "Executive AI Implementation",
-    investment: "$15k",
-    duration: "4–6 weeks",
-    description:
-      "Everything in the Pilot, extended to two related workflows, with the governance and handoff your team needs to run them without us.",
-    includes: ["Pilot deliverables", "Up to two workflow implementations", "Governance playbook", "Leadership readout and handoff plan"],
-  },
-];
 
 export default function Home() {
   return (
     <main className="site-shell">
       <AttributionCapture />
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="Elevated AI home">
+        <a className="brand" href="#top" aria-label="ELEVAT home">
           <span className="brand-mark">E</span>
-          <span>
-            <strong>EAI</strong>
-            <small>Elevated AI · Elevated Associates LLC</small>
-          </span>
+          <span><strong>ELEVAT</strong><small>Elevated Associates LLC</small></span>
         </a>
-        <a className="header-cta" href="/hermes">
-          Open Live Command Center <span aria-hidden="true">→</span>
-        </a>
+        <a className="header-cta" href="/free-check">Start with the free check <span aria-hidden="true">→</span></a>
       </header>
 
       <section className="hero-section" id="top" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="section-kicker">Live AI operations</p>
-          <h1 id="hero-title">Describe the work. Elevated AI turns it into action.</h1>
+          <p className="section-kicker">AI systems for people building businesses</p>
+          <h1 id="hero-title">Make the work simpler. Make the business stronger.</h1>
           <p className="hero-lede">
-            Skip the client intake form. Open the live command center, tell Hermes what you need,
-            and let the system capture the request, reason over the workflow, execute approved
-            actions, and verify the result.
+            ELEVAT turns repeatable business work into clear workflows, useful digital tools,
+            and practical AI automation. For small businesses, creators, consultants, and
+            online teams—without a complicated setup.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="/hermes">
-              Launch Live Hermes <span aria-hidden="true">→</span>
-            </a>
-            <a className="text-link" href="/free-check">
-              Try the free Revenue Leak Check
-            </a>
-            <a className="text-link" href="#engagements">
-              See implementation packages
-            </a>
+            <a className="button button-primary" href="/free-check">Run the free Revenue Leak Check <span aria-hidden="true">→</span></a>
+            <a className="text-link" href="#kit">Explore the Workflow Brief Kit</a>
           </div>
         </div>
-        <aside className="hero-card" aria-label="Live command center overview">
-          <p>Live workflow</p>
+        <aside className="hero-card" aria-label="ELEVAT service overview">
+          <p>One simple process</p>
           <dl>
-            <div>
-              <dt>Input</dt>
-              <dd>Voice or chat</dd>
-            </div>
-            <div>
-              <dt>Execution</dt>
-              <dd>AI orchestration</dd>
-            </div>
-            <div>
-              <dt>Control</dt>
-              <dd>Approval + verification</dd>
-            </div>
+            <div><dt>Understand</dt><dd>Find the friction</dd></div>
+            <div><dt>Design</dt><dd>Map the workflow</dd></div>
+            <div><dt>Improve</dt><dd>Automate carefully</dd></div>
           </dl>
         </aside>
       </section>
 
-      <section className="intro-section" aria-labelledby="clarity-title">
-        <p className="section-kicker">No intake bottleneck</p>
+      <section className="intro-section" aria-labelledby="markets-title">
+        <p className="section-kicker">Who we help</p>
         <div className="section-heading">
-          <h2 id="clarity-title">The interface is the command center, not another form.</h2>
-          <p>
-            Start with the objective in plain language. Hermes can turn an unstructured request
-            into a plan, use connected tools, track execution, and return a verified outcome.
-            Human approval remains available for consequential actions.
-          </p>
+          <h2 id="markets-title">Useful systems for work that repeats.</h2>
+          <p>Start with one problem you can describe and measure. ELEVAT helps turn it into a repeatable process that is easier to run and improve.</p>
         </div>
         <div className="outcome-grid">
-          <article>
-            <span>01</span>
-            <h3>Speak or type</h3>
-            <p>Give the system the goal, context, or task without translating it into a long intake form.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h3>Plan and execute</h3>
-            <p>Hermes decomposes the request, selects available tools, and carries out the approved workflow.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h3>Verify and learn</h3>
-            <p>Results are checked, surfaced in the command center, and fed back into the next decision.</p>
-          </article>
+          <article><span>01</span><h3>Small businesses</h3><p>Lead follow-up, customer requests, admin workflows, and everyday operations.</p></article>
+          <article><span>02</span><h3>Creators and solo operators</h3><p>Content workflows, digital products, research, and repeatable delivery.</p></article>
+          <article><span>03</span><h3>Online teams</h3><p>Internal handoffs, knowledge workflows, reporting, and AI-assisted operations.</p></article>
         </div>
       </section>
 
-      <section className="engagement-section" id="engagements" aria-labelledby="engagements-title">
+      <section className="engagement-section" id="kit" aria-labelledby="kit-title">
         <div className="section-heading engagement-heading">
-          <div>
-            <p className="section-kicker">Implementation</p>
-            <h2 id="engagements-title">Three fixed-scope packages. Start from the live system.</h2>
-          </div>
-          <p>
-            The live command center is the starting point. Implementation work extends it into the
-            workflows, integrations, governance, and operating model your organization needs.
-          </p>
+          <div><p className="section-kicker">Start small</p><h2 id="kit-title">The Workflow Brief Kit.</h2></div>
+          <p>A practical workbook to choose one AI workflow, define its boundaries, and decide what success should look like before automating anything.</p>
         </div>
         <div className="package-grid">
-          {packages.map((item) => (
-            <article className="package-card" key={item.name}>
-              <div className="package-topline">
-                <p>{item.investment}</p>
-                <span>Fixed fee · {item.duration}</span>
-              </div>
-              <h3>{item.name}</h3>
-              <p>{item.description}</p>
-              <ul>
-                {item.includes.map((included) => (
-                  <li key={included}>{included}</li>
-                ))}
-              </ul>
-              <a href="/hermes">Launch and explore <span aria-hidden="true">→</span></a>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="intro-section" id="start" aria-labelledby="start-title">
-        <p className="section-kicker">Start now</p>
-        <div className="section-heading">
-          <h2 id="start-title">No waiting for a call. Use the system.</h2>
-          <p>
-            Open Hermes first. If you later want a scoped implementation, the same command center
-            becomes the operating interface for the engagement.
-          </p>
-        </div>
-        <div className="hero-actions">
-          <a className="button button-primary" href="/hermes">
-            Open Hermes <span aria-hidden="true">→</span>
-          </a>
-          <a className="text-link" href={paymentLinks.workflowBriefKit}>
-            Buy the Workflow Brief Kit · $47
-          </a>
+          <article className="package-card">
+            <div className="package-topline"><p>$47</p><span>One-time digital product</span></div>
+            <h3>Workflow Brief Kit</h3>
+            <p>Five guided steps. One clear workflow brief. No software subscription required.</p>
+            <ul>
+              <li>Choose and score a repeatable workflow</li>
+              <li>Map the current process and inputs</li>
+              <li>Set human-review and AI boundaries</li>
+              <li>Define success measures and acceptance criteria</li>
+            </ul>
+            <span className="checkout-status">Checkout is paused pending owner approval.</span>
+          </article>
+          <article className="package-card">
+            <div className="package-topline"><p>Free</p><span>Self-service</span></div>
+            <h3>Revenue Leak Check</h3>
+            <p>Identify common points where inquiries, follow-up, or delivery can break down.</p>
+            <ul>
+              <li>Simple guided assessment</li>
+              <li>Practical improvement ideas</li>
+              <li>No payment details required</li>
+            </ul>
+            <a href="/free-check">Start the free check <span aria-hidden="true">→</span></a>
+          </article>
         </div>
       </section>
 
       <section className="process-section" aria-labelledby="process-title">
-        <div>
-          <p className="section-kicker">How it works</p>
-          <h2 id="process-title">From intent to verified action.</h2>
-        </div>
+        <div><p className="section-kicker">How ELEVAT works</p><h2 id="process-title">Clear first. Automated second.</h2></div>
         <ol className="process-list">
-          <li>
-            <span>01</span>
-            <div>
-              <h3>Command</h3>
-              <p>State the outcome you want in natural language.</p>
-            </div>
-          </li>
-          <li>
-            <span>02</span>
-            <div>
-              <h3>Orchestrate</h3>
-              <p>Hermes plans the work and coordinates the available AI and connected tools.</p>
-            </div>
-          </li>
-          <li>
-            <span>03</span>
-            <div>
-              <h3>Verify</h3>
-              <p>The system reports what happened, what remains, and what needs approval.</p>
-            </div>
-          </li>
+          <li><span>01</span><div><h3>Find the bottleneck</h3><p>Choose one repeated task that costs time, delays service, or creates avoidable rework.</p></div></li>
+          <li><span>02</span><div><h3>Design the workflow</h3><p>Define inputs, outputs, data boundaries, human review, and a measurable result.</p></div></li>
+          <li><span>03</span><div><h3>Automate what is safe</h3><p>Use AI to draft and coordinate. Keep important decisions and customer-facing actions reviewable.</p></div></li>
         </ol>
       </section>
 
-      <section className="fit-section" aria-labelledby="fit-title">
-        <div>
-          <p className="section-kicker">Built to operate</p>
-          <h2 id="fit-title">Less intake. More execution.</h2>
-        </div>
-        <div className="fit-content">
-          <p>
-            Elevated AI is designed around an active command center rather than a lead form. The
-            same interface can support internal operations, client workflows, integrations, and
-            repeatable AI execution.
-          </p>
-          <ul>
-            <li>Natural-language commands instead of long intake forms.</li>
-            <li>Connected agents and tools instead of manual handoffs.</li>
-            <li>Approval, auditability, and verification for consequential work.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="discovery-section" id="discovery" aria-labelledby="discovery-title">
+      <section className="discovery-section" id="start" aria-labelledby="start-title">
         <div className="discovery-copy">
-          <p className="section-kicker">Live pilot</p>
-          <h2 id="discovery-title">Deploy first. Scope second.</h2>
-          <p>
-            The pilot is live and usable without submitting a client intake form. Launch Hermes,
-            test the workflow, and use the command center to determine what should be automated or
-            implemented next.
-          </p>
-          <p className="discovery-note">
-            For paid implementation work, scope and approvals are handled after the live workflow
-            proves what is actually needed.
-          </p>
+          <p className="section-kicker">Start here</p>
+          <h2 id="start-title">One useful improvement at a time.</h2>
+          <p>Try the free check, identify the first workflow worth improving, and build from evidence—not expensive software or complicated promises.</p>
         </div>
-        <div className="hero-actions">
-          <a className="button button-primary" href="/hermes">
-            Launch Live Pilot <span aria-hidden="true">→</span>
-          </a>
-        </div>
+        <div className="hero-actions"><a className="button button-primary" href="/free-check">Start the free check <span aria-hidden="true">→</span></a></div>
       </section>
 
       <footer className="site-footer">
-        <a className="brand" href="#top">
-          <span className="brand-mark">E</span>
-          <span>
-            <strong>EAI</strong>
-            <small>Elevated AI · Elevated Associates LLC</small>
-          </span>
-        </a>
-        <p>Live AI command center and workflow implementation</p>
-        <nav className="footer-links" aria-label="Legal">
-          <a href="/terms">Terms</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/refunds">Refunds</a>
-        </nav>
+        <a className="brand" href="#top"><span className="brand-mark">E</span><span><strong>ELEVAT</strong><small>Elevated Associates LLC</small></span></a>
+        <p>Practical AI workflows and digital systems.</p>
+        <nav className="footer-links" aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></nav>
       </footer>
     </main>
   );

@@ -19,6 +19,7 @@ type Job = { id: string; status: string; priority: number; input: { command?: st
 type Approval = { id: string; action: string; target: string | null; created_at: string };
 type Skill = { id: string; name: string; source: string | null; enabled: boolean; metadata: unknown };
 type Connection = { id: string; name: string; kind: string; status: string };
+type RevenueSnapshot = { paidGrossCents: number; paidOrderCount: number; recentTransactions: Array<{ id: string; product: string; amount_cents: number; currency: string; status: string; created_at: string }> };
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_KEY = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!;
@@ -36,6 +37,8 @@ export default function CommandPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [audit, setAudit] = useState<any[]>([]);
+  const [revenue, setRevenue] = useState<RevenueSnapshot | null>(null);
+  const [products, setProducts] = useState<Array<{ id: string; name: string; price_cents: number; currency: string; status: string }>>([]);
 
   async function load() {
     const supabase = createBrowserClient(SUPABASE_URL, SUPABASE_KEY);
@@ -60,6 +63,8 @@ export default function CommandPage() {
     setSkills(payload.skills ?? []);
     setConnections(payload.connections ?? []);
     setAudit(payload.audit ?? []);
+    setRevenue(payload.revenue ?? null);
+    setProducts(payload.products ?? []);
     setStatus("Live");
     setError("");
   }
@@ -113,6 +118,40 @@ export default function CommandPage() {
         </div>
         <span className={`${styles.live} ${status === "Live" ? styles.liveOn : ""}`}>● {status}</span>
       </header>
+
+      <section className={styles.metrics} aria-label="Revenue and product metrics">
+        <article className={styles.metricCard}>
+          <span>Paid gross · latest 50 ledger entries</span>
+          <strong>{revenue ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(revenue.paidGrossCents / 100) : "—"}</strong>
+          <small>Only rows marked paid are included.</small>
+        </article>
+        <article className={styles.metricCard}>
+          <span>Paid orders · latest 50</span>
+          <strong>{revenue ? revenue.paidOrderCount : "—"}</strong>
+          <small>Verified payment records, not forecasts.</small>
+        </article>
+        <article className={styles.metricCard}>
+          <span>Active products</span>
+          <strong>{products.filter((product) => product.status === "active").length}</strong>
+          <small>{products.length} products in the connected catalog.</small>
+        </article>
+      </section>
+
+      <section className={styles.card}>
+        <div className={styles.cardTitle}><span>Recent paid activity</span><b>{revenue?.recentTransactions.filter((item) => item.status === "paid").length ?? 0} paid records</b></div>
+        {!revenue || revenue.recentTransactions.length === 0 ? (
+          <p className={styles.empty}>No paid transactions are recorded in the connected revenue ledger yet. No sales are assumed.</p>
+        ) : (
+          <div className={styles.list}>
+            {revenue.recentTransactions.slice(0, 8).map((item) => (
+              <div className={styles.row} key={item.id}>
+                <span>{item.product}</span>
+                <small>{item.status} · {new Intl.NumberFormat("en-US", { style: "currency", currency: item.currency.toUpperCase() }).format(item.amount_cents / 100)}</small>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className={styles.commandCard}>
         <div className={styles.commandLabel}>What should happen?</div>

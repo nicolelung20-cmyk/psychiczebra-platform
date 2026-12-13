@@ -5,7 +5,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import {
   isWorkflowBriefKitLineItems,
   isWorkflowBriefKitPaymentLink,
-  WORKFLOW_BRIEF_KIT_PRICE_CENTS,
+  resolveWorkflowBriefKitStripeConfig,
 } from "@/lib/workflow-brief-kit-config.js";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ type StripeLineItems = {
   data?: Array<{
     amount_total?: number;
     quantity?: number;
-    price?: { product?: string | { id?: string } | null; unit_amount?: number | null };
+    price?: { id?: string; product?: string | { id?: string } | null; unit_amount?: number | null };
   }>;
 };
 
@@ -36,15 +36,17 @@ const fail = (message: string, status: number) => NextResponse.json({ error: mes
 
 export async function GET(request: Request) {
   const sessionId = new URL(request.url).searchParams.get("session_id");
-  if (!sessionId || !/^cs_live_[A-Za-z0-9]+$/.test(sessionId)) {
-    return fail("A valid live checkout session is required.", 400);
+  if (!sessionId || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) {
+    return fail("A valid Stripe checkout session is required.", 400);
   }
 
-  const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret) return fail("Secure delivery is temporarily unavailable. Contact support with your Stripe receipt.", 503);
+  const stripe = resolveWorkflowBriefKitStripeConfig(sessionId);
+  if (!stripe) {
+    return fail("Secure delivery is not configured for this checkout. Contact support with your Stripe receipt.", 503);
+  }
 
   try {
-    const headers = { Authorization: `Bearer ${secret}` };
+    const headers = { Authorization: `Bearer ${stripe.secret}` };
     const sessionResponse = await fetch(
       `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
       { headers, cache: "no-store" },
@@ -57,8 +59,8 @@ export async function GET(request: Request) {
       session.status !== "complete" ||
       session.payment_status !== "paid" ||
       session.mode !== "payment" ||
-      !isWorkflowBriefKitPaymentLink(session.payment_link) ||
-      session.amount_total !== WORKFLOW_BRIEF_KIT_PRICE_CENTS ||
+      !isWorkflowBriefKitPaymentLink(session.payment_link, stripe) ||
+      session.amount_total !== stripe.priceCents ||
       session.currency !== "usd"
     ) {
       return fail("This order is not confirmed as a paid Workflow Brief Kit purchase.", 403);
@@ -71,12 +73,10 @@ export async function GET(request: Request) {
     if (!itemsResponse.ok) return fail("The purchased item could not be verified. Contact support with your receipt.", 503);
 
     const items = await itemsResponse.json() as StripeLineItems;
-    if (!isWorkflowBriefKitLineItems(items.data)) {
+    if (!isWorkflowBriefKitLineItems(items.data, stripe)) {
       return fail("This checkout does not include the Workflow Brief Kit.", 403);
     }
 
-    // The revenue_transactions table records payment, not delivery. Keep the
-    // payment status accurate; delivery is the authenticated attachment response.
     try {
       const supabase = createServiceClient();
       const paymentIntent = typeof session.payment_intent === "string"
@@ -87,7 +87,7 @@ export async function GET(request: Request) {
         stripe_payment_intent_id: paymentIntent,
         email: session.customer_details?.email ?? session.customer_email ?? null,
         product: "Elevat Workflow Brief Kit",
-        amount_cents: WORKFLOW_BRIEF_KIT_PRICE_CENTS,
+        amount_cents: stripe.priceCents,
         currency: "usd",
         status: "paid",
         updated_at: new Date().toISOString(),

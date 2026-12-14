@@ -5,7 +5,11 @@ import { WORKFLOW_BRIEF_KIT } from "@/lib/workflow-brief-kit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PAYMENT_LINK_ID = "plink_1UGfrw0t6SDBlU8gNn6N5MwR";
+// Both active $47 Workflow Brief Kit links sell the same product and price.
+const PAYMENT_LINK_IDS = new Set([
+  "plink_1UGfrw0t6SDBlU8gNn6N5MwR", // primary
+  "plink_1Uefex0t6SDBlU8gcLYeDNFb", // recovery
+]);
 const PRODUCT_ID = "prod_VHEKO9lALM6JKQ";
 const PRICE_CENTS = 4700;
 
@@ -25,6 +29,7 @@ type StripeSession = {
 type StripeLineItems = {
   data?: Array<{
     amount_total?: number;
+    quantity?: number;
     price?: { product?: string | { id?: string } | null; unit_amount?: number | null };
   }>;
 };
@@ -54,7 +59,8 @@ export async function GET(request: Request) {
       session.status !== "complete" ||
       session.payment_status !== "paid" ||
       session.mode !== "payment" ||
-      session.payment_link !== PAYMENT_LINK_ID ||
+      !session.payment_link ||
+      !PAYMENT_LINK_IDS.has(session.payment_link) ||
       session.amount_total !== PRICE_CENTS ||
       session.currency !== "usd"
     ) {
@@ -68,15 +74,19 @@ export async function GET(request: Request) {
     if (!itemsResponse.ok) return fail("The purchased item could not be verified. Contact support with your receipt.", 503);
 
     const items = await itemsResponse.json() as StripeLineItems;
-    const ownsKit = (items.data ?? []).some((item) => {
+    const lineItems = items.data ?? [];
+    const ownsKit = lineItems.length === 1 && lineItems.some((item) => {
       const product = item.price?.product;
       const productId = typeof product === "string" ? product : product?.id;
-      return productId === PRODUCT_ID && item.price?.unit_amount === PRICE_CENTS;
+      return productId === PRODUCT_ID &&
+        item.price?.unit_amount === PRICE_CENTS &&
+        item.amount_total === PRICE_CENTS &&
+        item.quantity === 1;
     });
     if (!ownsKit) return fail("This checkout does not include the Workflow Brief Kit.", 403);
 
-    // Best-effort idempotent fulfillment record. Delivery remains gated by Stripe's
-    // live session and line-item verification even if the database is temporarily unavailable.
+    // This table records payment state, not fulfillment. Keep it "paid"; delivery
+    // evidence must be stored separately once a dedicated delivery-event schema exists.
     try {
       const supabase = createServiceClient();
       const paymentIntent = typeof session.payment_intent === "string"
@@ -89,12 +99,12 @@ export async function GET(request: Request) {
         product: "Elevat Workflow Brief Kit",
         amount_cents: PRICE_CENTS,
         currency: "usd",
-        status: "delivered",
+        status: "paid",
         updated_at: new Date().toISOString(),
       }, { onConflict: "stripe_session_id" });
-      if (error) console.error("Verified kit delivery record failed.");
+      if (error) console.error("Verified kit payment reconciliation record failed.");
     } catch {
-      console.error("Verified kit delivery record unavailable.");
+      console.error("Verified kit payment reconciliation record unavailable.");
     }
 
     return new Response(WORKFLOW_BRIEF_KIT, {

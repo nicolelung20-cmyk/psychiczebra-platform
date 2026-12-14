@@ -5,7 +5,11 @@ import { createServiceClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PAYMENT_LINK_ID = "plink_1UGfrw0t6SDBlU8gNn6N5MwR";
+// Both existing $47 Workflow Brief Kit links reconcile to the same product.
+const PAYMENT_LINK_IDS = new Set([
+  "plink_1UGfrw0t6SDBlU8gNn6N5MwR",
+  "plink_1Uefex0t6SDBlU8gcLYeDNFb",
+]);
 const PRODUCT_ID = "prod_VHEKO9lALM6JKQ";
 const PRICE_CENTS = 4700;
 
@@ -59,7 +63,7 @@ export async function POST(request: Request) {
 
   const session = event.data?.object;
   if (!session?.id) return NextResponse.json({ error: "Missing Checkout Session." }, { status: 400 });
-  if (session.payment_link !== PAYMENT_LINK_ID && session.metadata?.product_sku !== "workflow-brief-kit") {
+  if ((!session.payment_link || !PAYMENT_LINK_IDS.has(session.payment_link)) && session.metadata?.product_sku !== "workflow-brief-kit") {
     return NextResponse.json({ received: true, ignored: true });
   }
   if (session.payment_status !== "paid") {

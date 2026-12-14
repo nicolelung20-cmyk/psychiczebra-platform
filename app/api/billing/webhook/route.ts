@@ -81,6 +81,7 @@ export async function POST(request: Request) {
       // Do this before subscription/customer reconciliation: Payment Links may not
       // create a Stripe Customer, and delivery must depend on a confirmed payment.
       if (session.payment_link === "plink_1UGfrw0t6SDBlU8gNn6N5MwR" ||
+          session.payment_link === "plink_1Uefex0t6SDBlU8gcLYeDNFb" ||
           session.metadata?.product_sku === "workflow-brief-kit") {
         if (session.mode !== "payment" || session.amount_total !== 4700 || session.currency !== "usd") {
           throw new Error("Workflow Brief Kit checkout does not match the expected one-time USD price.");

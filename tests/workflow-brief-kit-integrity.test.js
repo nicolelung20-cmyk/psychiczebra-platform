@@ -3,7 +3,8 @@ import { createHmac } from "node:crypto";
 import test from "node:test";
 import {
   isVerifiedWorkflowKitPurchase,
-  nextWorkflowKitLedgerStatus,
+  isValidWorkflowKitWebhookSession,
+  shouldUpdateWorkflowKitLedger,
   resolveWorkflowKitDeliveryConfig,
   verifyStripeSignature,
 } from "../lib/workflow-brief-kit-integrity.mjs";
@@ -66,8 +67,23 @@ test("verifies only a complete, paid $47 kit session and its exact line item", (
   assert.equal(isVerifiedWorkflowKitPurchase(session, [{ price: { ...items[0].price, product: "prod_wrong" } }], config), false);
 });
 
-test("does not regress a delivered ledger row when a paid webhook is retried", () => {
-  assert.equal(nextWorkflowKitLedgerStatus("delivered", "paid"), "delivered");
-  assert.equal(nextWorkflowKitLedgerStatus("paid", "paid"), "paid");
-  assert.equal(nextWorkflowKitLedgerStatus(null, "paid"), "paid");
+test("accepts both configured live links and rejects unverified webhook sessions", () => {
+  const config = resolveWorkflowKitDeliveryConfig("cs_live_fixture", { STRIPE_SECRET_KEY: "sk_live_fixture" });
+  const session = {
+    id: "cs_live_fixture", livemode: true, status: "complete",
+    payment_status: "paid", mode: "payment", amount_total: 4700,
+    currency: "usd", payment_link: "plink_1Uefex0t6SDBlU8gcLYeDNFb",
+  };
+  assert.equal(isValidWorkflowKitWebhookSession(session, config), true);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_status: "unpaid" }, config), false);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, livemode: false }, config), false);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_link: "plink_unknown" }, config), false);
+});
+
+test("does not regress delivered, refunded, or disputed ledger rows on paid webhook retries", () => {
+  assert.equal(shouldUpdateWorkflowKitLedger("delivered", "paid"), false);
+  assert.equal(shouldUpdateWorkflowKitLedger("refunded", "paid"), false);
+  assert.equal(shouldUpdateWorkflowKitLedger("disputed", "paid"), false);
+  assert.equal(shouldUpdateWorkflowKitLedger("paid", "paid"), true);
+  assert.equal(shouldUpdateWorkflowKitLedger(null, "paid"), true);
 });

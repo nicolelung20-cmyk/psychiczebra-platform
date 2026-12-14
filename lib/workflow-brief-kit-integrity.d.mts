@@ -10,4 +10,5 @@ export interface WorkflowKitDeliveryConfig {
 export function verifyStripeSignature(signature: string | null, rawBody: string, secret: string, nowSeconds?: number): boolean;
 export function resolveWorkflowKitDeliveryConfig(sessionId: string, env?: NodeJS.ProcessEnv): WorkflowKitDeliveryConfig;
 export function isVerifiedWorkflowKitPurchase(session: any, lineItems: any[], config: WorkflowKitDeliveryConfig): boolean;
-export function nextWorkflowKitLedgerStatus(currentStatus: string | null | undefined, incomingStatus: string): string;
+export function isValidWorkflowKitWebhookSession(session: any, config: WorkflowKitDeliveryConfig): boolean;
+export function shouldUpdateWorkflowKitLedger(currentStatus: string | null | undefined, incomingStatus: string): boolean;

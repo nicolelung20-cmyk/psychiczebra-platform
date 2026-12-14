@@ -1,0 +1,13 @@
+export type WorkflowKitMode = "live" | "test";
+export interface WorkflowKitDeliveryConfig {
+  mode: WorkflowKitMode;
+  livemode: boolean;
+  secretKey: string;
+  paymentLinkIds: string[];
+  productId: string;
+  priceId: string;
+}
+export function verifyStripeSignature(signature: string | null, rawBody: string, secret: string, nowSeconds?: number): boolean;
+export function resolveWorkflowKitDeliveryConfig(sessionId: string, env?: NodeJS.ProcessEnv): WorkflowKitDeliveryConfig;
+export function isVerifiedWorkflowKitPurchase(session: any, lineItems: any[], config: WorkflowKitDeliveryConfig): boolean;
+export function nextWorkflowKitLedgerStatus(currentStatus: string | null | undefined, incomingStatus: string): string;

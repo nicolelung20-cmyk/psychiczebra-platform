@@ -78,6 +78,7 @@ test("accepts both configured live links and rejects unverified webhook sessions
   assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_status: "unpaid" }, config), false);
   assert.equal(isValidWorkflowKitWebhookSession({ ...session, livemode: false }, config), false);
   assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_link: "plink_unknown" }, config), false);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_link: "plink_unknown", metadata: { product_sku: "workflow-brief-kit" } }, config), false);
 });
 
 test("does not regress delivered, refunded, or disputed ledger rows on paid webhook retries", () => {

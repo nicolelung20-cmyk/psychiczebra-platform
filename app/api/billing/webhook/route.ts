@@ -75,8 +75,7 @@ export async function POST(request: Request) {
       const kitConfig = session.id?.startsWith("cs_live_")
         ? resolveWorkflowKitDeliveryConfig(session.id, process.env)
         : null;
-      if (kitConfig && (kitConfig.paymentLinkIds.includes(session.payment_link ?? "") ||
-          session.metadata?.product_sku === "workflow-brief-kit")) {
+      if (kitConfig && kitConfig.paymentLinkIds.includes(session.payment_link ?? "")) {
         if (!isValidWorkflowKitWebhookSession(session, kitConfig)) {
           throw new Error("Workflow Brief Kit webhook session does not match the expected paid live product.");
         }

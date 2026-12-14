@@ -88,3 +88,22 @@ test("does not regress delivered, refunded, or disputed ledger rows on paid webh
   assert.equal(shouldUpdateWorkflowKitLedger("paid", "paid"), true);
   assert.equal(shouldUpdateWorkflowKitLedger(null, "paid"), true);
 });
+
+test("validates sandbox webhook sessions against the exact test-mode link and product metadata", () => {
+  const config = resolveWorkflowKitDeliveryConfig("cs_test_fixture", {
+    STRIPE_TEST_SECRET_KEY: "sk_test_fixture",
+    STRIPE_TEST_WORKFLOW_BRIEF_KIT_PAYMENT_LINK_ID: "plink_test_fixture",
+    STRIPE_TEST_WORKFLOW_BRIEF_KIT_PRODUCT_ID: "prod_test_fixture",
+    STRIPE_TEST_WORKFLOW_BRIEF_KIT_PRICE_ID: "price_test_fixture",
+  });
+  const session = {
+    id: "cs_test_fixture", livemode: false, status: "complete",
+    payment_status: "paid", mode: "payment", amount_total: 4700,
+    currency: "usd", payment_link: "plink_test_fixture",
+    metadata: { product_id: "prod_test_fixture", price_id: "price_test_fixture" },
+  };
+  assert.equal(isValidWorkflowKitWebhookSession(session, config), true);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, livemode: true }, config), false);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_link: "plink_other" }, config), false);
+  assert.equal(isValidWorkflowKitWebhookSession({ ...session, metadata: { product_id: "prod_other" } }, config), false);
+});

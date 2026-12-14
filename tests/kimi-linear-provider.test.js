@@ -41,15 +41,10 @@ test("adds bearer auth only when an API key is explicitly configured", async () 
 
 test("rejects non-local plain HTTP endpoints before making a network request", async () => {
   let called = false;
-  const client = createKimiLinearClient({
+  assert.throws(() => createKimiLinearClient({
     baseUrl: "http://inference.example.test/v1",
     fetchImpl: async () => { called = true; return Response.json({}); },
-  });
-
-  await assert.rejects(
-    client.complete({ messages: [{ role: "user", content: "Hello" }] }),
-    /HTTPS is required/,
-  );
+  }), /HTTPS is required/);
   assert.equal(called, false);
 });
 

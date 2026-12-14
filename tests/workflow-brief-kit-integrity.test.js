@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import test from "node:test";
+import {
+  isVerifiedWorkflowKitPurchase,
+  nextWorkflowKitLedgerStatus,
+  resolveWorkflowKitDeliveryConfig,
+  verifyStripeSignature,
+} from "../lib/workflow-brief-kit-integrity.mjs";
+
+const now = 1_800_000_000;
+const secret = "whsec_test_fixture_only";
+const rawBody = JSON.stringify({ id: "evt_fixture", livemode: false });
+const digest = createHmac("sha256", secret).update(`${now}.${rawBody}`).digest("hex");
+const signedHeader = `t=${now},v1=${digest}`;
+
+test("accepts an authentic timestamped Stripe signature and rejects tampering", () => {
+  assert.equal(verifyStripeSignature(signedHeader, rawBody, secret, now), true);
+  assert.equal(verifyStripeSignature(signedHeader, rawBody + " ", secret, now), false);
+  assert.equal(verifyStripeSignature(`t=${now},v1=${"0".repeat(64)}`, rawBody, secret, now), false);
+});
+
+test("rejects stale, malformed, and missing Stripe signatures", () => {
+  assert.equal(verifyStripeSignature(signedHeader, rawBody, secret, now + 301), false);
+  assert.equal(verifyStripeSignature("t=bad,v1=abc", rawBody, secret, now), false);
+  assert.equal(verifyStripeSignature(null, rawBody, secret, now), false);
+});
+
+test("keeps live and sandbox credentials strictly separated", () => {
+  const live = resolveWorkflowKitDeliveryConfig("cs_live_fixture", {
+    STRIPE_SECRET_KEY: "sk_live_fixture",
+  });
+  assert.equal(live.mode, "live");
+  assert.equal(live.paymentLinkIds.length, 2);
+  assert.throws(() => resolveWorkflowKitDeliveryConfig("cs_test_fixture", {
+    STRIPE_SECRET_KEY: "sk_live_fixture",
+  }), /Sandbox delivery is not configured/);
+
+  const sandbox = resolveWorkflowKitDeliveryConfig("cs_test_fixture", {
+    STRIPE_TEST_SECRET_KEY: "sk_test_fixture",
+    STRIPE_TEST_WORKFLOW_BRIEF_KIT_PAYMENT_LINK_ID: "plink_test_fixture",
+    STRIPE_TEST_WORKFLOW_BRIEF_KIT_PRODUCT_ID: "prod_test_fixture",
+    STRIPE_TEST_WORKFLOW_BRIEF_KIT_PRICE_ID: "price_test_fixture",
+  });
+  assert.equal(sandbox.mode, "test");
+  assert.equal(sandbox.livemode, false);
+  assert.equal(sandbox.secretKey, "sk_test_fixture");
+});
+
+test("verifies only a complete, paid $47 kit session and its exact line item", () => {
+  const config = {
+    mode: "test", livemode: false, secretKey: "sk_test_fixture",
+    paymentLinkIds: ["plink_test_fixture"],
+    productId: "prod_test_fixture", priceId: "price_test_fixture",
+  };
+  const session = {
+    id: "cs_test_fixture", livemode: false, status: "complete",
+    payment_status: "paid", mode: "payment", amount_total: 4700,
+    currency: "usd", payment_link: "plink_test_fixture",
+  };
+  const items = [{ price: { id: "price_test_fixture", product: "prod_test_fixture", unit_amount: 4700 } }];
+  assert.equal(isVerifiedWorkflowKitPurchase(session, items, config), true);
+  assert.equal(isVerifiedWorkflowKitPurchase({ ...session, payment_status: "unpaid" }, items, config), false);
+  assert.equal(isVerifiedWorkflowKitPurchase({ ...session, livemode: true }, items, config), false);
+  assert.equal(isVerifiedWorkflowKitPurchase({ ...session, amount_total: 4701 }, items, config), false);
+  assert.equal(isVerifiedWorkflowKitPurchase(session, [{ price: { ...items[0].price, product: "prod_wrong" } }], config), false);
+});
+
+test("does not regress a delivered ledger row when a paid webhook is retried", () => {
+  assert.equal(nextWorkflowKitLedgerStatus("delivered", "paid"), "delivered");
+  assert.equal(nextWorkflowKitLedgerStatus("paid", "paid"), "paid");
+  assert.equal(nextWorkflowKitLedgerStatus(null, "paid"), "paid");
+});

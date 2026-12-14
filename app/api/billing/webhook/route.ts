@@ -1,16 +1,6 @@
-import { createHmac, timingSafeEqual } from "crypto";
+import { resolveWorkflowKitDeliveryConfig, shouldUpdateWorkflowKitLedger, isValidWorkflowKitWebhookSession, verifyStripeSignature } from "@/lib/workflow-brief-kit-integrity.mjs";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
-
-function validSignature(signature: string | null, body: string, secret: string) {
-  if (!signature) return false;
-  const values = Object.fromEntries(signature.split(",").map((item) => item.split("=")));
-  const timestamp = values.t;
-  const received = values.v1;
-  if (!timestamp || !received || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
-  return received.length === expected.length && timingSafeEqual(Buffer.from(received), Buffer.from(expected));
-}
 
 type CheckoutSession = {
   id?: string;
@@ -48,13 +38,15 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status }
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const body = await request.text();
-  if (!secret || !validSignature(request.headers.get("stripe-signature"), body, secret)) {
+  if (!secret || !verifyStripeSignature(request.headers.get("stripe-signature"), body, secret)) {
     return json({ error: "Invalid webhook signature." }, 400);
   }
 
-  let event: { id?: string; type?: string; data?: { object?: CheckoutSession | StripeSubscription | StripeInvoice } };
+  let event: { id?: string; type?: string; livemode?: boolean; data?: { object?: CheckoutSession | StripeSubscription | StripeInvoice } };
   try { event = JSON.parse(body); }
   catch { return json({ error: "Invalid event payload." }, 400); }
+
+  if (event.livemode !== true) return json({ error: "Live webhook received a non-live Stripe event." }, 400);
 
   const supported = new Set([
     "checkout.session.completed",
@@ -80,15 +72,18 @@ export async function POST(request: Request) {
       // One-time Workflow Brief Kit orders use the existing minimal revenue ledger.
       // Do this before subscription/customer reconciliation: Payment Links may not
       // create a Stripe Customer, and delivery must depend on a confirmed payment.
-      if (session.payment_link === "plink_1UGfrw0t6SDBlU8gNn6N5MwR" ||
-          session.metadata?.product_sku === "workflow-brief-kit") {
-        if (session.mode !== "payment" || session.amount_total !== 4700 || session.currency !== "usd") {
-          throw new Error("Workflow Brief Kit checkout does not match the expected one-time USD price.");
+      const kitConfig = session.id?.startsWith("cs_live_")
+        ? resolveWorkflowKitDeliveryConfig(session.id, process.env)
+        : null;
+      if (kitConfig && (kitConfig.paymentLinkIds.includes(session.payment_link ?? "") ||
+          session.metadata?.product_sku === "workflow-brief-kit")) {
+        if (!isValidWorkflowKitWebhookSession(session, kitConfig)) {
+          throw new Error("Workflow Brief Kit webhook session does not match the expected paid live product.");
         }
         const paymentIntentId = typeof session.payment_intent === "string"
           ? session.payment_intent
           : session.payment_intent?.id ?? null;
-        const { error } = await supabase.from("revenue_transactions").upsert({
+        const transaction = {
           stripe_session_id: session.id,
           stripe_payment_intent_id: paymentIntentId,
           email: session.customer_details?.email ?? null,
@@ -97,8 +92,38 @@ export async function POST(request: Request) {
           currency: "usd",
           status: "paid",
           updated_at: new Date().toISOString(),
-        }, { onConflict: "stripe_session_id" });
-        if (error) throw error;
+        };
+        const { error: insertError } = await supabase.from("revenue_transactions").insert(transaction);
+        if (insertError && insertError.code === "23505") {
+          const { data: existing, error: lookupError } = await supabase
+            .from("revenue_transactions")
+            .select("stripe_payment_intent_id, product, amount_cents, currency, status")
+            .eq("stripe_session_id", session.id)
+            .maybeSingle();
+          if (lookupError) throw lookupError;
+          if (!existing || existing.product !== transaction.product ||
+              existing.amount_cents !== transaction.amount_cents || existing.currency !== transaction.currency ||
+              (existing.stripe_payment_intent_id && paymentIntentId && existing.stripe_payment_intent_id !== paymentIntentId)) {
+            throw new Error("Existing revenue ledger row conflicts with the verified Stripe Checkout Session.");
+          }
+          if (shouldUpdateWorkflowKitLedger(existing.status, "paid")) {
+            const { error: updateError } = await supabase.from("revenue_transactions")
+              .update({
+                stripe_payment_intent_id: paymentIntentId,
+                email: transaction.email,
+                status: "paid",
+                updated_at: transaction.updated_at,
+              })
+              .eq("stripe_session_id", session.id)
+              .neq("status", "delivered")
+              .neq("status", "refunded")
+              .neq("status", "disputed")
+              .neq("status", "cancelled");
+            if (updateError) throw updateError;
+          }
+        } else if (insertError) {
+          throw insertError;
+        }
         return json({ received: true, payment_confirmed: true, product: "workflow-brief-kit" });
       }
 

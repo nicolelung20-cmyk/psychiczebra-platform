@@ -7,3 +7,8 @@ export function isCommandApiEnabled(
   vercelEnv: string | null | undefined,
   nodeEnv: string | null | undefined,
 ): boolean;
+
+export function isCommandReadApiEnabled(
+  vercelEnv: string | null | undefined,
+  nodeEnv: string | null | undefined,
+): boolean;

@@ -21,3 +21,11 @@ test("blocks the owner command API on preview deployments but allows production 
   assert.equal(ownerAccess.isCommandApiEnabled?.(undefined, "development"), true);
   assert.equal(ownerAccess.isCommandApiEnabled?.(undefined, "production"), false);
 });
+
+test("allows owner dashboard reads on preview while keeping command writes disabled there", () => {
+  assert.equal(ownerAccess.isCommandReadApiEnabled?.("preview", "production"), true);
+  assert.equal(ownerAccess.isCommandReadApiEnabled?.("production", "production"), true);
+  assert.equal(ownerAccess.isCommandReadApiEnabled?.("development", "development"), true);
+  assert.equal(ownerAccess.isCommandReadApiEnabled?.("preview", "development"), true);
+  assert.equal(ownerAccess.isCommandApiEnabled("preview", "production"), false);
+});

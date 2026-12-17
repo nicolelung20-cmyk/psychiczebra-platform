@@ -120,7 +120,7 @@ export default function CommandPage() {
   const liveAgents = agents.filter((agent) => agent.heartbeatFresh === true && agent.heartbeatStatus === "active").length;
 
   return (
-    <main className={styles.shell}>
+    <main className={styles.shell} id="top">
       <header className={styles.header} id="top">
         <div>
           <div className={styles.eyebrow}>ELEVAT</div>
@@ -129,6 +129,7 @@ export default function CommandPage() {
         </div>
         <div className={styles.headerActions}>{status === "Sign in required" && <a className={styles.signIn} href="/login?next=/command">Owner sign in</a>}<button className={styles.refresh} type="button" onClick={() => void load()} disabled={refreshing}>{refreshing ? "Refreshing…" : "Refresh data"}</button><span className={`${styles.live} ${status === "Live" ? styles.liveOn : ""}`}>● {status}</span></div>
       </header>
+      {error && <p className={styles.error} role="alert">{error}</p>}
 
       <section className={styles.metrics} id="revenue" aria-label="Revenue and product metrics">
         <article className={styles.metricCard}>
@@ -180,7 +181,7 @@ export default function CommandPage() {
         <p className={styles.note}>Commands route through the shared supervisor. Live trading and other high-impact actions remain approval-gated.</p>
       </section>
 
-      <section className={styles.grid}>
+      <section className={styles.grid} id="agents">
         <div className={styles.card}>
           <div className={styles.cardTitle}><span>Agents</span><b>{liveAgents} live · {agents.length - liveAgents} stale</b></div>
           <div className={styles.list}>
@@ -208,7 +209,7 @@ export default function CommandPage() {
         </div>
       </section>
 
-      <section className={styles.card}>
+      <section className={styles.card} id="work">
         <div className={styles.cardTitle}><span>Active work</span><b>{jobs.length}</b></div>
         {jobs.length === 0 ? <p className={styles.empty}>No commands have been queued yet.</p> : (
           <div className={styles.list}>
@@ -222,7 +223,7 @@ export default function CommandPage() {
         )}
       </section>
 
-      <section className={styles.card}>
+      <section className={styles.card} id="activity">
         <div className={styles.cardTitle}><span>Recent activity</span><b>{audit.length} events</b></div>
         {audit.length === 0 ? <p className={styles.empty}>No owner-scoped audit events have been recorded yet.</p> : (
           <div className={styles.list}>
@@ -236,7 +237,7 @@ export default function CommandPage() {
         )}
       </section>
 
-      <section className={styles.card}>
+      <section className={styles.card} id="projects">
         <div className={styles.cardTitle}><span>Projects</span><b>{projects.length}</b></div>
         <div className={styles.projectGrid}>
           {projects.map(project => (
@@ -248,7 +249,7 @@ export default function CommandPage() {
         </div>
       </section>
 
-      <section className={styles.grid}>
+      <section className={styles.grid} id="skills">
         <div className={styles.card}>
           <div className={styles.cardTitle}><span>Shared skills</span><b>{skills.filter(skill => skill.enabled).length} enabled</b></div>
           {skills.length === 0 ? (
@@ -265,7 +266,7 @@ export default function CommandPage() {
           )}
         </div>
 
-        <div className={styles.card}>
+        <div className={styles.card} id="connections">
           <div className={styles.cardTitle}><span>Connections</span><b>{connections.length} registered</b></div>
           {connections.length === 0 ? (
             <p className={styles.empty}>No external connections are registered in the shared control plane yet.</p>
@@ -282,7 +283,7 @@ export default function CommandPage() {
         </div>
       </section>
 
-      <section className={styles.card}>
+      <section className={styles.card} id="hermes">
         <div className={styles.cardTitle}><span>Hermes verification</span><b>Existing Supabase function</b></div>
         <p className={styles.empty}>Open the signed-in verification console to run one non-financial health check and confirm the result is persisted in the shared job ledger.</p>
         <a href={VERIFICATION_URL} target="_blank" rel="noreferrer" style={{ color: "#d7e0d8", fontSize: 13, textDecoration: "underline" }}>
@@ -291,11 +292,12 @@ export default function CommandPage() {
       </section>
 
       <nav className={styles.nav} aria-label="Command navigation">
-        <a className={styles.active} href="/command">Home</a>
-        <a href="/hermes">Hermes</a>
-        <a href="/command#projects">Projects</a>
+        <a className={styles.active} href="/command#top">Home</a>
+        <a href="/command#revenue">Revenue</a>
         <a href="/command#agents">Agents</a>
-        <a href="/command#me">Me</a>
+        <a href="/command#projects">Projects</a>
+        <a href="/command#activity">Activity</a>
+        <a href="/hermes">Hermes</a>
       </nav>
     </main>
   );

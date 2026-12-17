@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { paymentLinks } from "@/lib/payment-links";
 
 const questions = [
-  { title: "Can a prospect understand your offer and price?", area: "Offer clarity", fix: "Write a one-sentence offer naming the buyer, outcome, scope, and price." },
-  { title: "Is there one obvious next step to inquire or buy?", area: "Call to action", fix: "Choose one primary action and make it easy to find." },
-  { title: "Do inquiries land somewhere you reliably check?", area: "Lead capture", fix: "Route inquiries to one inbox or tracker and assign an owner." },
-  { title: "Do you follow up within two business days?", area: "Follow-up", fix: "Use a short follow-up and record the next action." },
-  { title: "Can customers pay or book without confusing back-and-forth?", area: "Checkout", fix: "Make scope, price, payment instructions, and confirmation clear." },
-  { title: "Is post-payment delivery and customer confirmation defined?", area: "Delivery", fix: "Set intake requirements, delivery deadline, acceptance check, and support boundary." },
+  { title: "Can a new client quickly understand your services, starting prices, and availability?", area: "Service clarity", fix: "Put your core service, starting price, and how to book in one easy-to-find place." },
+  { title: "Is there one obvious way for a potential client to inquire or book?", area: "Booking path", fix: "Choose one primary booking or inquiry route and make it consistent across your profiles." },
+  { title: "Do new-client messages arrive somewhere you reliably check between appointments?", area: "Inquiry capture", fix: "Route inquiries to one inbox or tracker and set a specific time to review it." },
+  { title: "Do you follow up with people who ask about an appointment but do not book?", area: "Follow-up", fix: "Use a short, helpful follow-up and record the next action so interested prospects are not forgotten." },
+  { title: "Can a client confirm an appointment and understand payment or deposit expectations without back-and-forth?", area: "Booking and payment", fix: "Make confirmation, payment or deposit terms, and cancellation expectations clear before the appointment." },
+  { title: "Do you have a consistent next step for aftercare or rebooking?", area: "Rebooking", fix: "Choose when and how to invite the client to rebook, and make that step part of the closeout process." },
 ];
 
 export default function FreeRevenueCheckPage() {
@@ -19,34 +18,34 @@ export default function FreeRevenueCheckPage() {
   const score = questions.reduce((sum, _question, index) => sum + Number(answers[index] ?? 0), 0);
   const gaps = questions.filter((_question, index) => answers[index] !== "2");
   const title = score >= 10
-    ? "Strong foundation—tighten the remaining gaps."
+    ? "Your inquiry-to-booking flow has a solid foundation."
     : score >= 6
-      ? "Some foundations are in place; prioritize the weak links."
-      : "Start with the basics: make the path to payment clear and reliable.";
+      ? "A few gaps may be making booking harder than it needs to be."
+      : "Start with the basics: make it easy to inquire, book, and know what happens next.";
   const snapshot = [
-    "Elevat AI — Free Revenue Leak Check",
+    "ELEVAT — Free Inquiry-to-Booking Check",
     "Checklist coverage score: " + score + " / 12 (not a revenue forecast)",
     title,
     "",
     "Recommended first actions:",
-    ...(gaps.length ? gaps.map((item) => "- " + item.area + ": " + item.fix) : ["- Test the full path with a prospect and measure the result."]),
+    ...(gaps.length ? gaps.map((item) => "- " + item.area + ": " + item.fix) : ["- Test the complete inquiry-to-rebooking journey with a real client."]),
     "",
-    "Self-assessment only. No revenue increase is guaranteed.",
+    "Self-assessment only. No booking or revenue increase is guaranteed.",
   ].join("\n");
 
   return (
     <main className="site-shell" style={{ maxWidth: 900, paddingTop: 48, paddingBottom: 80 }}>
-      <a className="text-link" href="/">← Elevated AI home</a>
+      <a className="text-link" href="/">← ELEVAT home</a>
       <p className="section-kicker" style={{ marginTop: 40 }}>Free · no signup · private self-check</p>
-      <h1 style={{ maxWidth: 800 }}>Find the leak between lead and cash.</h1>
-      <p className="hero-lede">Answer six questions for a practical snapshot of your lead-to-cash process. Answers stay in this page and are not submitted or saved to a server.</p>
+      <h1 style={{ maxWidth: 800 }}>Where are potential appointments getting stuck?</h1>
+      <p className="hero-lede">Answer six questions about the path from first inquiry to confirmed appointment and rebooking. Your answers stay in this page and are not submitted or saved to a server.</p>
 
-      <section aria-label="Revenue flow self-check" style={{ marginTop: 36, borderTop: "1px solid var(--line)" }}>
+      <section aria-label="Inquiry-to-booking self-check" style={{ marginTop: 36, borderTop: "1px solid var(--line)" }}>
         {questions.map((question, index) => (
           <fieldset key={question.area} style={{ border: 0, borderBottom: "1px solid var(--line)", padding: "22px 0", margin: 0 }}>
             <legend style={{ fontWeight: 700, marginBottom: 12 }}>{index + 1}. {question.title}</legend>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
-              {[["2", "Yes"], ["1", "Partly / sometimes"], ["0", "No"]].map(([value, label]) => (
+              {[[ "2", "Yes" ], [ "1", "Partly / sometimes" ], [ "0", "No" ]].map(([value, label]) => (
                 <label key={value} style={{ display: "inline-flex", gap: 8, alignItems: "center", color: "var(--ash)" }}>
                   <input
                     type="radio"
@@ -63,13 +62,13 @@ export default function FreeRevenueCheckPage() {
         ))}
         <div className="hero-actions">
           <button className="button button-primary" type="button" onClick={() => setShowResult(true)} disabled={Object.keys(answers).length !== questions.length}>
-            Show my free snapshot →
+            Show my free action snapshot →
           </button>
           <button className="text-link" type="button" onClick={() => { setAnswers({}); setShowResult(false); setCopied(false); }} style={{ background: "transparent", color: "inherit", border: 0, cursor: "pointer" }}>
             Reset
           </button>
         </div>
-        {Object.keys(answers).length !== questions.length && <p style={{ color: "var(--ash)", fontSize: 12 }}>Answer all six questions to generate the snapshot.</p>}
+        {Object.keys(answers).length !== questions.length && <p style={{ color: "var(--ash)", fontSize: 12 }}>Answer all six questions to generate your snapshot.</p>}
       </section>
 
       {showResult && (
@@ -77,9 +76,9 @@ export default function FreeRevenueCheckPage() {
           <p className="section-kicker">Your snapshot</p>
           <h2 style={{ fontSize: "clamp(2rem, 5vw, 3.2rem)" }}>{title}</h2>
           <p style={{ color: "var(--lime)", fontWeight: 700 }}>Checklist coverage: {score} / 12</p>
-          <p style={{ color: "var(--ash)", fontSize: 13 }}>This score measures checklist coverage, not actual revenue performance or expected financial results.</p>
+          <p style={{ color: "var(--ash)", fontSize: 13 }}>This score measures checklist coverage, not actual bookings, revenue, or expected financial results.</p>
           <ul style={{ lineHeight: 1.7 }}>
-            {(gaps.length ? gaps : [{ area: "Next test", fix: "Test the complete path with a prospect and record real outcomes." }]).map((item) => (
+            {(gaps.length ? gaps : [{ area: "Next test", fix: "Test the complete inquiry-to-rebooking journey and record what actually happens." }]).map((item) => (
               <li key={item.area}><strong>{item.area}:</strong> {item.fix}</li>
             ))}
           </ul>
@@ -91,16 +90,13 @@ export default function FreeRevenueCheckPage() {
               } catch {
                 setCopied(false);
               }
-            }}>{copied ? "Snapshot copied ✓" : "Copy snapshot"}</button>
-            <a className="button button-primary" href={paymentLinks.workflowBriefKit} target="_blank" rel="noreferrer">
-              Get the Workflow Brief Kit · $47 ↗
-            </a>
+            }}>{copied ? "Snapshot copied ✓" : "Copy my action snapshot"}</button>
           </div>
-          <p style={{ color: "var(--ash)", fontSize: 12, marginTop: 20 }}>The paid kit is optional. Checkout and delivery must be confirmed independently; no revenue or outcome is guaranteed.</p>
+          <p style={{ color: "var(--ash)", fontSize: 12, marginTop: 20 }}>Use the snapshot to fix one step in your process. The optional $47 Workflow Brief Kit checkout is currently paused pending owner approval.</p>
         </section>
       )}
       <footer className="site-footer" style={{ marginTop: 64 }}>
-        <p>Elevated AI · Free self-check · No lead capture or analytics on this page.</p>
+        <p>ELEVAT · Free inquiry-to-booking self-check · No lead capture or analytics on this page.</p>
         <a href="/">Return home</a>
       </footer>
     </main>

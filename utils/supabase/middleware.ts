@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
+import { isOwnerEmail } from "@/src/owner-access";
 import { type NextRequest, NextResponse } from "next/server";
 
 function isProtectedPath(pathname: string) {
-  return pathname === "/hermes" || pathname.startsWith("/hermes/");
+  return pathname === "/hermes" || pathname.startsWith("/hermes/") || pathname === "/command" || pathname.startsWith("/command/");
 }
 
 function getLoginRedirect(request: NextRequest) {
@@ -46,7 +47,7 @@ export async function updateSession(request: NextRequest) {
 
   // getClaims verifies the JWT signature before using claims for route protection.
   const { data, error } = await supabase.auth.getClaims();
-  if (isProtectedPath(request.nextUrl.pathname) && (error || !data?.claims)) {
+  if (isProtectedPath(request.nextUrl.pathname) && (error || !data?.claims || !isOwnerEmail(typeof data.claims.email === "string" ? data.claims.email : null, process.env.ELEVAT_OWNER_EMAIL))) {
     return getLoginRedirect(request);
   }
 

@@ -3,7 +3,7 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { FormEvent, useState } from "react";
 
-const AUTH_CALLBACK = "/auth/callback?next=/hermes";
+const AUTH_CALLBACK = "/auth/callback?next=/command";
 
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -54,7 +54,7 @@ export function AuthPanel({ configured }: { configured: boolean }) {
 
   return (
     <section className="panel">
-      <p className="eyebrow">GET STARTED</p>
+      <p className="eyebrow">OWNER ACCESS</p>
       <h2>{configured ? "Make every decision count." : "Add your credentials to launch."}</h2>
       {configured ? (
         <>
@@ -87,7 +87,7 @@ export function AuthPanel({ configured }: { configured: boolean }) {
           </button>
           <p style={{ textAlign: "center", margin: "12px 0", opacity: 0.65 }}>or continue with email</p>
           <form onSubmit={signIn}>
-            <p>Sign in with a secure magic link. Start with 20 complimentary requests and see what strategic momentum feels like.</p>
+            <p>Sign in with the email attached to the connected ELEVAT owner account. Access is restricted to the configured owner identity.</p>
             <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" aria-label="Email address" />
             <button disabled={sending}>{sending ? "Sending..." : "Email me a sign-in link"}</button>
           </form>

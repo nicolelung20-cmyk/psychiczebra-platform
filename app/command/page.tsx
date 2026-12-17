@@ -35,12 +35,15 @@ export default function CommandPage() {
   const [connections, setConnections] = useState<Connection[]>([]);
   const [status, setStatus] = useState("Connecting");
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [audit, setAudit] = useState<any[]>([]);
   const [revenue, setRevenue] = useState<RevenueSnapshot | null>(null);
   const [products, setProducts] = useState<Array<{ id: string; name: string; price_cents: number; currency: string; status: string }>>([]);
 
   async function load() {
+    setRefreshing(true);
+    try {
     const supabase = createBrowserClient(SUPABASE_URL, SUPABASE_KEY);
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
@@ -53,7 +56,9 @@ export default function CommandPage() {
     });
     const payload = await response.json();
     if (!response.ok) {
+      const message = payload.error ?? `Dashboard request failed (${response.status}).`;
       setStatus(response.status === 401 ? "Sign in required" : "Backend unavailable");
+      setError(message);
       return;
     }
     setAgents(payload.agents ?? []);
@@ -67,6 +72,12 @@ export default function CommandPage() {
     setProducts(payload.products ?? []);
     setStatus("Live");
     setError("");
+    } catch (err) {
+      setStatus("Backend unavailable");
+      setError(err instanceof Error ? err.message : "Could not load the dashboard.");
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   useEffect(() => {
@@ -110,16 +121,16 @@ export default function CommandPage() {
 
   return (
     <main className={styles.shell}>
-      <header className={styles.header}>
+      <header className={styles.header} id="top">
         <div>
           <div className={styles.eyebrow}>ELEVAT</div>
           <h1>AI COMMAND CENTER</h1>
           <p>One place to direct the system.</p>
         </div>
-        <div className={styles.headerActions}>{status === "Sign in required" && <a className={styles.signIn} href="/login?next=/command">Owner sign in</a>}<span className={`${styles.live} ${status === "Live" ? styles.liveOn : ""}`}>● {status}</span></div>
+        <div className={styles.headerActions}>{status === "Sign in required" && <a className={styles.signIn} href="/login?next=/command">Owner sign in</a>}<button className={styles.refresh} type="button" onClick={() => void load()} disabled={refreshing}>{refreshing ? "Refreshing…" : "Refresh data"}</button><span className={`${styles.live} ${status === "Live" ? styles.liveOn : ""}`}>● {status}</span></div>
       </header>
 
-      <section className={styles.metrics} aria-label="Revenue and product metrics">
+      <section className={styles.metrics} id="revenue" aria-label="Revenue and product metrics">
         <article className={styles.metricCard}>
           <span>Paid gross · latest 50 ledger entries</span>
           <strong>{revenue ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(revenue.paidGrossCents / 100) : "—"}</strong>

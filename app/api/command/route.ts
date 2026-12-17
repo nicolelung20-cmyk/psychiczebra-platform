@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceClient, createUserClient } from "@/lib/supabase/server";
 import { routeCommand } from "@/src/command-router";
 import { attachHeartbeatStatus } from "@/src/command-snapshot";
-import { isCommandApiEnabled, isOwnerEmail } from "@/src/owner-access";
+import { isCommandApiEnabled, isCommandReadApiEnabled, isOwnerEmail } from "@/src/owner-access";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  if (!isCommandApiEnabled(process.env.VERCEL_ENV, process.env.NODE_ENV)) {
+  if (!isCommandReadApiEnabled(process.env.VERCEL_ENV, process.env.NODE_ENV)) {
     return NextResponse.json({ error: "The owner command API is disabled on preview deployments." }, { status: 403 });
   }
 

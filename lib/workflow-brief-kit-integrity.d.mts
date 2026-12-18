@@ -12,3 +12,4 @@ export function resolveWorkflowKitDeliveryConfig(sessionId: string, env?: NodeJS
 export function isVerifiedWorkflowKitPurchase(session: any, lineItems: any[], config: WorkflowKitDeliveryConfig): boolean;
 export function isValidWorkflowKitWebhookSession(session: any, config: WorkflowKitDeliveryConfig): boolean;
 export function shouldUpdateWorkflowKitLedger(currentStatus: string | null | undefined, incomingStatus: string): boolean;
+export function recordWorkflowKitDelivery(supabase: any, record: any): Promise<void>;

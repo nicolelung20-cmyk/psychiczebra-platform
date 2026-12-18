@@ -75,8 +75,8 @@ export async function GET(request: Request) {
     });
     if (!ownsKit) return fail("This checkout does not include the Workflow Brief Kit.", 403);
 
-    // Best-effort idempotent fulfillment record. Delivery remains gated by Stripe's
-    // live session and line-item verification even if the database is temporarily unavailable.
+    // Persist the verified payment before releasing the file. If the ledger is
+    // unavailable, fail closed so delivery can be reconciled and retried.
     try {
       const supabase = createServiceClient();
       const paymentIntent = typeof session.payment_intent === "string"
@@ -89,12 +89,12 @@ export async function GET(request: Request) {
         product: "Elevat Workflow Brief Kit",
         amount_cents: PRICE_CENTS,
         currency: "usd",
-        status: "delivered",
+        status: "paid",
         updated_at: new Date().toISOString(),
       }, { onConflict: "stripe_session_id" });
-      if (error) console.error("Verified kit delivery record failed.");
+      if (error) throw error;
     } catch {
-      console.error("Verified kit delivery record unavailable.");
+      return fail("Payment verified, but secure delivery is temporarily unavailable. Retry shortly or contact support with your receipt.", 503);
     }
 
     return new Response(WORKFLOW_BRIEF_KIT, {

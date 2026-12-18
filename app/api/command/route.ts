@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createServiceClient, createUserClient } from "@/lib/supabase/server";
 import { routeCommand } from "@/src/command-router";
 import { attachHeartbeatStatus } from "@/src/command-snapshot";
+import { isOwnerEmail } from "@/src/owner-access";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,9 @@ async function authorize(request: Request) {
 export async function POST(request: Request) {
   const user = await authorize(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isOwnerEmail(user.email, process.env.ELEVAT_OWNER_EMAIL)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   let body: { command?: unknown; priority?: unknown };
   try { body = await request.json(); } catch {
@@ -67,6 +71,9 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   const user = await authorize(request);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isOwnerEmail(user.email, process.env.ELEVAT_OWNER_EMAIL)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const supabase = createServiceClient();
   const [agents, projects, jobs, approvals, audit, skills, connections, heartbeats] = await Promise.all([

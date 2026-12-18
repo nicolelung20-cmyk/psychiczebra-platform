@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { WORKFLOW_BRIEF_KIT } from "@/lib/workflow-brief-kit";
 import {
   isVerifiedWorkflowKitPurchase,
+  recordWorkflowKitDelivery,
   resolveWorkflowKitDeliveryConfig,
 } from "@/lib/workflow-brief-kit-integrity.mjs";
 
@@ -75,25 +76,20 @@ export async function GET(request: Request) {
     // Sandbox fulfillment is deliberately isolated from the production revenue ledger.
     // Live fulfillment records only a Stripe-verified paid order and advances it to delivered.
     if (config.livemode) {
-      try {
-        const supabase = createServiceClient();
-        const paymentIntent = typeof session.payment_intent === "string"
-          ? session.payment_intent
-          : session.payment_intent?.id ?? null;
-        const { error } = await supabase.from("revenue_transactions").upsert({
-          stripe_session_id: sessionId,
-          stripe_payment_intent_id: paymentIntent,
-          email: session.customer_details?.email ?? session.customer_email ?? null,
-          product: "Elevat Workflow Brief Kit",
-          amount_cents: 4700,
-          currency: "usd",
-          status: "delivered",
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "stripe_session_id" });
-        if (error) console.error("Verified kit delivery ledger update failed.");
-      } catch {
-        console.error("Verified kit delivery ledger unavailable.");
-      }
+      const supabase = createServiceClient();
+      const paymentIntent = typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : session.payment_intent?.id ?? null;
+      await recordWorkflowKitDelivery(supabase, {
+        stripe_session_id: sessionId,
+        stripe_payment_intent_id: paymentIntent,
+        email: session.customer_details?.email ?? session.customer_email ?? null,
+        product: "Elevat Workflow Brief Kit",
+        amount_cents: 4700,
+        currency: "usd",
+        status: "delivered",
+        updated_at: new Date().toISOString(),
+      });
     }
 
     return new Response(WORKFLOW_BRIEF_KIT, {

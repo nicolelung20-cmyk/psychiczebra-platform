@@ -7,6 +7,7 @@ import {
   shouldUpdateWorkflowKitLedger,
   resolveWorkflowKitDeliveryConfig,
   verifyStripeSignature,
+  recordWorkflowKitDelivery,
 } from "../lib/workflow-brief-kit-integrity.mjs";
 
 const now = 1_800_000_000;
@@ -106,4 +107,28 @@ test("validates sandbox webhook sessions against the exact test-mode link and pr
   assert.equal(isValidWorkflowKitWebhookSession({ ...session, livemode: true }, config), false);
   assert.equal(isValidWorkflowKitWebhookSession({ ...session, payment_link: "plink_other" }, config), false);
   assert.equal(isValidWorkflowKitWebhookSession({ ...session, metadata: { product_id: "prod_other" } }, config), false);
+});
+
+test("delivery ledger failures propagate so the download can be withheld and retried", async () => {
+  const record = { stripe_session_id: "cs_test_paid_fixture", status: "delivered" };
+  const makeSupabase = (result) => ({
+    from(table) {
+      assert.equal(table, "revenue_transactions");
+      return { upsert: async (row, options) => {
+        assert.deepEqual(row, record);
+        assert.deepEqual(options, { onConflict: "stripe_session_id" });
+        return result;
+      } };
+    },
+  });
+
+  await assert.rejects(
+    recordWorkflowKitDelivery(makeSupabase({ error: new Error("database unavailable") }), record),
+    /database unavailable/,
+  );
+  await assert.rejects(
+    recordWorkflowKitDelivery({ from: () => ({ upsert: async () => { throw new Error("network unavailable"); } }) }, record),
+    /network unavailable/,
+  );
+  await assert.doesNotReject(recordWorkflowKitDelivery(makeSupabase({ error: null }), record));
 });

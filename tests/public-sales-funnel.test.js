@@ -57,20 +57,24 @@ test("the downloadable kit and source workbook describe the same self-serve deli
   }
 });
 
-test("internal command-center and OpenSea routes are owner-session protected", async () => {
+test("internal command-center, OpenSea, and AUTOGROUP routes require a verified owner session", async () => {
   const middleware = await read("../utils/supabase/middleware.ts");
-  for (const route of ["/hermes", "/command-center", "/opensea", "/api/command-center", "/api/opensea"]) {
+  for (const route of ["/hermes", "/autogroup", "/api/autogroup", "/command-center", "/opensea", "/api/command-center", "/api/opensea"]) {
     assert.ok(middleware.includes(route), `missing protected route: ${route}`);
   }
+  assert.match(middleware, /NextResponse\.json\(\{ error: "Unauthorized" \}/);
 });
 
-test("AUTOGROUP account snapshot requires the dashboard token", async () => {
-  const [route, page] = await Promise.all([
+test("AUTOGROUP financial endpoints do not rely on browser-stored shared secrets", async () => {
+  const [status, revenue, ops, page] = await Promise.all([
     read("../app/api/autogroup/status/route.ts"),
+    read("../app/api/autogroup/revenue/route.ts"),
+    read("../app/api/autogroup/ops/route.ts"),
     read("../app/autogroup/page.tsx"),
   ]);
-  assert.match(route, /AUTOGROUP_DASH_TOKEN/);
-  assert.match(route, /x-dash-token/);
-  assert.match(route, /Invalid dashboard token/);
-  assert.match(page, /x-dash-token/);
+  const routes = status + revenue + ops;
+  assert.doesNotMatch(routes, /AUTOGROUP_DASH_TOKEN|x-dash-token/);
+  assert.doesNotMatch(page, /x-dash-token|Dashboard token|TOKEN_KEY/);
+  assert.match(page, /removeItem\("autogroup_dash_token"\)/);
+  assert.match(page, /Read-only Stripe reporting is not configured/);
 });

@@ -190,8 +190,8 @@ export default function AutogroupPage() {
     [data],
   );
 
-  const stripeLive = revenue?.connected === true;
-  const kits = stripeLive ? Math.min(KITS_GOAL, revenue?.kits ?? 0) : manual.kits;
+  const ledgerConnected = revenue?.connected === true;
+  const kits = ledgerConnected ? Math.min(KITS_GOAL, revenue?.kits ?? 0) : manual.kits;
   const goalDone = kits;
   const goalPct = Math.round((goalDone / KITS_GOAL) * 100);
   const botChecks = manual.bot ? [manual.bot.checks.days, manual.bot.checks.trades, manual.bot.checks.positive, manual.bot.checks.drawdown] : null;
@@ -266,17 +266,17 @@ export default function AutogroupPage() {
       <div className={styles.cols}>
         <section className={styles.card}>
           <h2>First {KITS_GOAL} paid kits</h2>
-          <p className={styles.muted} style={{ margin: 0 }}>{stripeLive ? `Live from Stripe (read-only) since ${revenue?.since}${revenue?.truncated ? ", first 100 charges only" : ""}.` : "Read-only Stripe reporting is not configured. Any manual count below is self-reported and not verified."}</p>
+          <p className={styles.muted} style={{ margin: 0 }}>{ledgerConnected ? `From the verified Stripe payment ledger since ${revenue?.since}${revenue?.truncated ? ", first 100 charges only" : ""}.` : "Verified payment ledger unavailable. Any manual count below is self-reported and not verified."}</p>
           <div className={styles.bar} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Revenue goal progress"><div className={styles.barFill} style={{ width: `${goalPct}%` }} /></div>
-          {stripeLive ? <>
+          {ledgerConnected ? <>
             <div className={styles.field}>Kits sold ($47)<strong>{kits} / {KITS_GOAL}</strong></div>
-            <div className={styles.field}>Gross paid since start<strong>{money((revenue?.grossCents ?? 0) / 100)}</strong></div>
+            <div className={styles.field}>Gross paid before fees/refunds since start<strong>{money((revenue?.grossCents ?? 0) / 100)}</strong></div>
           </> : <>
             <label className={styles.field}>Kits sold ($47)
               <input className={styles.input} type="number" min={0} max={KITS_GOAL} value={manual.kits} onChange={(e) => setManual({ ...manual, kits: Math.min(KITS_GOAL, Math.max(0, Number(e.target.value) || 0)) })} />
             </label>
           </>}
-          {!stripeLive && revenue?.reason && <p className={styles.muted} style={{ margin: "4px 0 0" }}>Stripe reporting unavailable: {revenue.reason}.</p>}
+          {!ledgerConnected && revenue?.reason && <p className={styles.muted} style={{ margin: "4px 0 0" }}>Stripe reporting unavailable: {revenue.reason}.</p>}
         </section>
 
         <section className={styles.card}>

@@ -9,19 +9,26 @@ export const metadata: Metadata = {
 export default function RefundsPage() {
   return (
     <LegalPage title="Refund Policy">
-      <h2>Digital products</h2>
       <p>
-        The Workflow Brief Kit is a downloadable digital product. Once the download has
-        been made available, purchases are generally final and non-refundable, except where
-        a refund is required by applicable law or approved by Elevated Associates LLC.
+        Elevat AI is a brand of Elevated Associates LLC, an Ohio limited liability company.
+        This policy applies to the one-time digital Workflow Brief Kit purchase.
+      </p>
+
+      <h2>Requesting a refund</h2>
+      <p>
+        If you believe you were charged incorrectly or want to request a refund, contact
+        support using the email address below and include your Stripe receipt ID and a short
+        description of the issue. Requests are reviewed individually in light of the order
+        details and the consumer-protection laws that apply to the purchase. No blanket
+        exclusion in this policy limits a right that cannot legally be waived.
       </p>
 
       <h2>Delivery problems</h2>
       <p>
-        If your payment is confirmed but the download link does not work, the file is
-        missing, or the delivered file is corrupted, email support with your Stripe receipt
-        ID. We will investigate and, where appropriate, restore access or provide a working
-        copy. Do not send full card numbers or security codes.
+        If payment is confirmed but the download link does not work, the file is missing,
+        or the delivered file is corrupted, contact support with your Stripe receipt ID.
+        We will investigate and work to restore access or provide a working copy. If the
+        issue cannot be resolved, we will consider an appropriate remedy under applicable law.
       </p>
 
       <h2>Duplicate or incorrect charges</h2>
@@ -30,16 +37,10 @@ export default function RefundsPage() {
         support with the relevant receipt details so we can investigate the processor record.
       </p>
 
-      <h2>How approved refunds are processed</h2>
+      <h2>Approved refunds</h2>
       <p>
-        Approved refunds are returned through Stripe to the original payment method.
-        Posting times depend on the payment provider and your financial institution.
-      </p>
-
-      <h2>Legal rights</h2>
-      <p>
-        Nothing in this policy limits any refund or cancellation right that cannot legally
-        be waived under the laws that apply to your purchase.
+        When a refund is approved, it is processed through Stripe to the original payment
+        method. Posting times depend on the payment provider and your financial institution.
       </p>
     </LegalPage>
   );

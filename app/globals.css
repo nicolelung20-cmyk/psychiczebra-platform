@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --ash: #a9afa9;
-  --black: #0b0d0c;
-  --cream: #f2efe8;
-  --forest: #11251d;
-  --line: rgba(242, 239, 232, 0.16);
-  --lime: #d5ff60;
-  --moss: #1b3429;
-  --paper: #e8e5dd;
+  --ash: #aeb5bf;
+  --black: #15191f;
+  --cream: #edf0f4;
+  --forest: #252b33;
+  --line: rgba(222, 228, 236, 0.16);
+  --lime: #c6cdd6;
+  --moss: #343b45;
+  --paper: #e7eaee;
 }
 
 * {
@@ -181,7 +181,7 @@ h1 {
 }
 
 .button-primary:hover {
-  background: #e3ff94;
+  background: #e1e5ea;
 }
 
 .button:focus-visible,
@@ -318,7 +318,7 @@ h3 {
 }
 
 .engagement-section .section-kicker {
-  color: #386548;
+  color: #5e6875;
 }
 
 .engagement-heading > p {
@@ -345,7 +345,7 @@ h3 {
 }
 
 .package-topline p {
-  color: #254d35;
+  color: #3e4855;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 29px;
   letter-spacing: -0.05em;
@@ -385,14 +385,14 @@ h3 {
 
 .package-card li::before,
 .fit-content li::before {
-  color: #356746;
+  color: #596473;
   content: "↗";
   left: 0;
   position: absolute;
 }
 
 .package-card a {
-  color: #244b34;
+  color: #3d4856;
   font-size: 12px;
   font-weight: 700;
   margin-top: auto;

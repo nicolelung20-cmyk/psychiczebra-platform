@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 const WINDOW_START = Math.floor(new Date("2026-09-28T00:00:00Z").getTime() / 1000);
 
-/** Read-only revenue counts from Stripe. Needs AUTOGROUP_DASH_TOKEN (viewer) and STRIPE_READ_KEY (restricted key with charges:read). */
+/** Read-only revenue counts from Stripe. Protected by the verified Supabase owner session; requires a restricted STRIPE_READ_KEY with charges:read. */
 export async function GET() {
   const key = process.env.STRIPE_READ_KEY;
   if (!key) return NextResponse.json({ connected: false, reason: "STRIPE_READ_KEY is not set" });

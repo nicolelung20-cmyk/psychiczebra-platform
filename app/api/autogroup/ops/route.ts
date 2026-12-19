@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { tokenMatches } from "../../../../src/autogroup-revenue.js";
 import { ciState, parseRepos, shapeLinear, shapePull } from "../../../../src/autogroup-ops.js";
 
 export const dynamic = "force-dynamic";
@@ -48,13 +47,8 @@ async function linear(key: string | undefined) {
   }
 }
 
-/** Read-only ops feed: open PRs with CI state, and the Linear HQ project's latest update. Token-gated like the revenue endpoint. */
-export async function GET(request: Request) {
-  const expected = process.env.AUTOGROUP_DASH_TOKEN;
-  if (!expected) return NextResponse.json({ reason: "AUTOGROUP_DASH_TOKEN is not set" }, { status: 503 });
-  if (!tokenMatches(expected, request.headers.get("x-dash-token") ?? undefined)) {
-    return NextResponse.json({ reason: "Invalid dashboard token" }, { status: 401 });
-  }
+/** Read-only ops feed: open PRs with CI state, and the Linear HQ project's latest update. Protected by the verified Supabase owner session in proxy.ts. */
+export async function GET() {
   const [gh, lin] = await Promise.all([
     github(process.env.GITHUB_READ_TOKEN, parseRepos(process.env.AUTOGROUP_REPOS)),
     linear(process.env.LINEAR_API_KEY),

@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import test from "node:test";
 import {
   isVerifiedWorkflowKitPurchase,
+  isVerifiedWorkflowKitLedgerRecord,
   isValidWorkflowKitWebhookSession,
   shouldUpdateWorkflowKitLedger,
   resolveWorkflowKitDeliveryConfig,
@@ -131,4 +132,25 @@ test("delivery ledger failures propagate so the download can be withheld and ret
     /network unavailable/,
   );
   await assert.doesNotReject(recordWorkflowKitDelivery(makeSupabase({ error: null }), record));
+});
+
+
+test("unlocks delivery only from a webhook-recorded paid or delivered $47 kit ledger row", () => {
+  const record = {
+    stripe_session_id: "cs_live_verified_fixture",
+    product: "Elevat Workflow Brief Kit",
+    amount_cents: 4700,
+    currency: "usd",
+    status: "paid",
+  };
+  assert.equal(isVerifiedWorkflowKitLedgerRecord(record, record.stripe_session_id), true);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, status: "delivered" }, record.stripe_session_id), true);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, status: "refunded" }, record.stripe_session_id), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, status: "disputed" }, record.stripe_session_id), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, status: "cancelled" }, record.stripe_session_id), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, amount_cents: 4701 }, record.stripe_session_id), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, currency: "eur" }, record.stripe_session_id), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord({ ...record, product: "Other product" }, record.stripe_session_id), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord(record, "cs_live_another_session"), false);
+  assert.equal(isVerifiedWorkflowKitLedgerRecord(null, record.stripe_session_id), false);
 });

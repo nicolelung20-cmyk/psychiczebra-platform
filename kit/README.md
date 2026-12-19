@@ -1,30 +1,41 @@
-# Workflow Brief Kit — internal delivery notes
+# Workflow Brief Kit — product and fulfillment notes
 
-The customer deliverable is `lib/workflow-brief-kit.ts`, served as a Markdown attachment by:
+The customer-facing workbook source is `kit/workflow-brief-kit.md`. The exact Markdown attachment returned after verified payment is `lib/workflow-brief-kit.ts`.
 
-`GET /api/delivery/workflow-brief-kit?session_id=<Stripe Checkout Session ID>`
+## Current offer
 
-## Customer fulfillment flow
+- Product: Elevat AI Workflow Brief Kit v1.1
+- Price: USD $47, one-time
+- Delivery: downloadable Markdown workbook after Stripe confirms the paid order
+- Includes: workflow selection, process map, human/AI boundaries, one-page Workflow Brief, and 30-day test plan
+- Does not include: subscription, software, integration, custom audit, implementation, call, or workshop
 
-1. The customer completes the $47 Workflow Brief Kit checkout using one of the two configured live Payment Links.
-2. Stripe redirects the customer to the Elevat delivery URL with the Checkout Session ID.
-3. The delivery route retrieves the Checkout Session and its line items directly from Stripe using the matching live or sandbox secret key.
+The source workbook and delivered attachment must stay aligned. The public offer, Stripe checkout, refund policy, and actual file contents must describe the same product.
+
+## Fulfillment flow
+
+1. Customer completes the $47 Workflow Brief Kit checkout using one of the configured live Payment Links.
+2. Stripe redirects to the delivery URL with the Checkout Session ID.
+3. The delivery route retrieves the Checkout Session and line items directly from Stripe using the matching live or sandbox secret key.
 4. The route verifies mode, paid status, amount, currency, Payment Link, exact product, and exact price.
 5. For live purchases only, the route upserts the verified order into `public.revenue_transactions` using the Stripe Checkout Session ID as the idempotency key.
 6. The kit is returned as a private, non-cacheable Markdown attachment only after the ledger write succeeds.
 
 Sandbox delivery must use test-mode credentials and test product, price, and Payment Link IDs. Sandbox orders must never write to the live revenue ledger.
 
-## Before promoting the product
+## Release gate — public buyer access
 
-- Confirm the customer-facing offer, $47 price, scope, and refund terms match the Stripe Payment Links.
-- Confirm both configured Payment Links resolve to the same intended product and price.
-- Confirm the production delivery URL and Stripe webhook are configured.
-- Run a complete test-mode purchase using a separate test-mode webhook and test Supabase project or isolated test ledger.
-- Verify the paid order is recorded exactly once, the file is downloaded, and a repeated delivery request does not create duplicate ledger rows.
-- Verify a failed ledger write returns a retryable error and does not release the file.
-- Verify unpaid, wrong-product, wrong-price, wrong-mode, and unknown-link sessions are denied.
-- Never test with a live charge or use a live secret in a sandbox environment.
+The Vercel project currently protects Vercel-hosted aliases with SSO and has no custom domain attached. Stripe's active Payment Links redirect to a Vercel delivery URL. A preview fetched through an authenticated Vercel connector is not proof that a public buyer can access it.
+
+Before promoting checkout:
+- [ ] Attach and verify an approved public domain on the correct Vercel project, or approve a different public delivery route.
+- [ ] Verify the public landing page, checkout return URL, delivery page, and download endpoint from a logged-out browser.
+- [ ] Complete an end-to-end Stripe sandbox purchase and verify the exact paid order and file.
+- [ ] Verify unpaid, wrong-product, wrong-price, wrong-mode, and unknown-link sessions are denied.
+- [ ] Verify a failed ledger write withholds the file and remains retryable.
+- [ ] Verify duplicate webhook delivery does not create duplicate order rows.
+
+Do not disable Vercel SSO, change DNS, create a new live checkout, or run a live test charge as a workaround without explicit approval.
 
 ## Operational behavior
 
@@ -33,7 +44,3 @@ Sandbox delivery must use test-mode credentials and test product, price, and Pay
 - Delivery is idempotent by `stripe_session_id`.
 - Keep the customer file private; do not create public Drive links or send secrets in customer messages.
 - Do not mark a payment as paid based on a redirect, screenshot, email, or customer statement.
-
-## Product integrity
-
-Do not add testimonials, customer logos, customer results, or guaranteed savings/revenue claims without evidence. The example in the kit is hypothetical. Keep the Readiness Sprint optional and accurately scoped.

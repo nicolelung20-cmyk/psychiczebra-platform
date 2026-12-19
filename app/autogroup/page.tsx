@@ -19,10 +19,8 @@ const money = (value: number | null) => value == null ? "—" : new Intl.NumberF
 
 const SEVERITY_ORDER = ["P0", "P1", "P2", "P3"];
 const STATE_ORDER = ["RED", "AMBER", "OFFLINE", "GREEN"];
-const REVENUE_DEADLINE = "2026-10-31";
 const KITS_GOAL = 5;
 const STORAGE_KEY = "autogroup_manual_v1";
-const TOKEN_KEY = "autogroup_dash_token";
 const MONEY_KEY = "autogroup_money_v1";
 
 type Money = { checking: string; taxSavings: string; personalCash: string; monthlyExpenses: string; weeklyDeposits: string };
@@ -48,13 +46,13 @@ function loadMoney(): Money {
 }
 
 type Bot = NonNullable<ReturnType<typeof parseBotSummary>>;
-type Revenue = { connected: boolean; reason?: string; kits?: number; deposits?: number; chargeCount?: number; grossCents?: number; truncated?: boolean; since?: string };
+type Revenue = { connected: boolean; reason?: string; kits?: number; chargeCount?: number; grossCents?: number; truncated?: boolean; since?: string };
 type Ops = {
   reason?: string;
   github?: { connected: boolean; reason?: string; pulls?: { repo: string; number: number; title: string; draft: boolean; url?: string; ci: string }[] };
   linear?: { connected: boolean; reason?: string; project?: { name?: string; state?: string; url?: string; update: { health: string | null; createdAt?: string; body: string } | null } | null };
 };
-type Manual = { kits: number; deposit: boolean; gate: boolean[]; bot: Bot | null };
+type Manual = { kits: number; gate: boolean[]; bot: Bot | null };
 const GATE_ITEMS = [
   "90+ days of paper trading",
   "30+ closed paper trades",
@@ -62,7 +60,7 @@ const GATE_ITEMS = [
   "Max drawdown under 10%",
   "Kill-switch tested",
 ];
-const DEFAULT_MANUAL: Manual = { kits: 0, deposit: false, gate: GATE_ITEMS.map(() => false), bot: null };
+const DEFAULT_MANUAL: Manual = { kits: 0, gate: GATE_ITEMS.map(() => false), bot: null };
 
 const LAUNCH: { label: string; href: string; note: string }[] = [
   { label: "Robin", href: "https://github.com/nicolelung20-cmyk/robin#installation", note: "Dark web OSINT (run locally)" },
@@ -81,7 +79,6 @@ function loadManual(): Manual {
     if (!parsed) return DEFAULT_MANUAL;
     return {
       kits: Math.min(KITS_GOAL, Math.max(0, Number(parsed.kits) || 0)),
-      deposit: parsed.deposit === true,
       gate: GATE_ITEMS.map((_, i) => parsed.gate?.[i] === true),
       bot: parsed.bot ?? null,
     };
@@ -97,7 +94,6 @@ export default function AutogroupPage() {
   const [now, setNow] = useState(() => Date.now());
   const [manual, setManual] = useState<Manual>(DEFAULT_MANUAL);
   const [ready, setReady] = useState(false);
-  const [token, setToken] = useState("");
   const [revenue, setRevenue] = useState<Revenue | null>(null);
   const [botError, setBotError] = useState<string | null>(null);
   const [ops, setOps] = useState<Ops | null>(null);
@@ -113,43 +109,32 @@ export default function AutogroupPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Unable to read AUTOGROUP status")),
   []);
 
-  const loadRevenue = useCallback((dashToken: string) => {
-    if (!dashToken) { setRevenue(null); return Promise.resolve(); }
-    return fetch("/api/autogroup/revenue", { cache: "no-store", headers: { "x-dash-token": dashToken } })
+  const loadRevenue = useCallback(() =>
+    fetch("/api/autogroup/revenue", { cache: "no-store" })
       .then((response) => response.json())
       .then((body: Revenue) => setRevenue(body))
-      .catch(() => setRevenue({ connected: false, reason: "Could not reach the revenue endpoint" }));
-  }, []);
+      .catch(() => setRevenue({ connected: false, reason: "Could not reach the revenue endpoint" })),
+  []);
 
-  const loadOps = useCallback((dashToken: string) => {
-    if (!dashToken) { setOps(null); return Promise.resolve(); }
-    return fetch("/api/autogroup/ops", { cache: "no-store", headers: { "x-dash-token": dashToken } })
+  const loadOps = useCallback(() =>
+    fetch("/api/autogroup/ops", { cache: "no-store" })
       .then((response) => response.json())
       .then((body: Ops) => setOps(body))
-      .catch(() => setOps({ reason: "Could not reach the ops endpoint" }));
-  }, []);
+      .catch(() => setOps({ reason: "Could not reach the ops endpoint" })),
+  []);
 
   useEffect(() => {
     const initial = setTimeout(() => {
       setManual(loadManual());
       setCash(loadMoney());
-      let saved = "";
-      try { saved = window.localStorage.getItem(TOKEN_KEY) ?? ""; } catch { /* storage blocked: token must be re-entered */ }
-      setToken(saved);
+      try { window.localStorage.removeItem("autogroup_dash_token"); } catch { /* storage blocked */ }
       setReady(true);
       refresh();
-      loadRevenue(saved);
-      loadOps(saved);
+      loadRevenue();
+      loadOps();
     }, 0);
     return () => clearTimeout(initial);
   }, [refresh, loadRevenue, loadOps]);
-
-  const saveToken = (value: string) => {
-    setToken(value);
-    try { window.localStorage.setItem(TOKEN_KEY, value); } catch { /* storage blocked: token will not persist */ }
-    loadRevenue(value);
-    loadOps(value);
-  };
 
   const importBot = (text: string) => {
     const parsed = parseBotSummary(text);
@@ -176,9 +161,9 @@ export default function AutogroupPage() {
   const intervalMs = (data?.monitoring.intervalSeconds ?? 60) * 1000;
   useEffect(() => {
     if (paused) return;
-    const timer = setInterval(() => { refresh(); loadRevenue(token); loadOps(token); }, intervalMs);
+    const timer = setInterval(() => { refresh(); loadRevenue(); loadOps(); }, intervalMs);
     return () => clearInterval(timer);
-  }, [paused, refresh, intervalMs, loadRevenue, loadOps, token]);
+  }, [paused, refresh, intervalMs, loadRevenue, loadOps]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -205,12 +190,10 @@ export default function AutogroupPage() {
     [data],
   );
 
-  const daysLeft = Math.ceil((new Date(`${REVENUE_DEADLINE}T23:59:59`).getTime() - now) / 86_400_000);
-  const stripeLive = revenue?.connected === true;
-  const kits = stripeLive ? Math.min(KITS_GOAL, revenue?.kits ?? 0) : manual.kits;
-  const depositSigned = stripeLive ? (revenue?.deposits ?? 0) > 0 : manual.deposit;
-  const goalDone = kits + (depositSigned ? 1 : 0);
-  const goalPct = Math.round((goalDone / (KITS_GOAL + 1)) * 100);
+  const ledgerConnected = revenue?.connected === true;
+  const kits = ledgerConnected ? Math.min(KITS_GOAL, revenue?.kits ?? 0) : manual.kits;
+  const goalDone = kits;
+  const goalPct = Math.round((goalDone / KITS_GOAL) * 100);
   const botChecks = manual.bot ? [manual.bot.checks.days, manual.bot.checks.trades, manual.bot.checks.positive, manual.bot.checks.drawdown] : null;
   const gateValue = (i: number) => (botChecks && i < botChecks.length ? botChecks[i] : manual.gate[i]);
   const gateDone = GATE_ITEMS.filter((_, i) => gateValue(i)).length;
@@ -282,25 +265,18 @@ export default function AutogroupPage() {
 
       <div className={styles.cols}>
         <section className={styles.card}>
-          <h2>Revenue goal · {daysLeft >= 0 ? `${daysLeft} days left` : "deadline passed"}</h2>
-          <p className={styles.muted} style={{ margin: 0 }}>{KITS_GOAL} paid kits + 1 signed sprint deposit by {REVENUE_DEADLINE}. {stripeLive ? `Live from Stripe (read-only) since ${revenue?.since}${revenue?.truncated ? ", first 100 charges only" : ""}.` : "Manual entry until Stripe is connected."}</p>
+          <h2>First {KITS_GOAL} paid kits</h2>
+          <p className={styles.muted} style={{ margin: 0 }}>{ledgerConnected ? `From the verified Stripe payment ledger since ${revenue?.since}${revenue?.truncated ? ", first 100 charges only" : ""}.` : "Verified payment ledger unavailable. Any manual count below is self-reported and not verified."}</p>
           <div className={styles.bar} role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Revenue goal progress"><div className={styles.barFill} style={{ width: `${goalPct}%` }} /></div>
-          {stripeLive ? <>
+          {ledgerConnected ? <>
             <div className={styles.field}>Kits sold ($47)<strong>{kits} / {KITS_GOAL}</strong></div>
-            <div className={styles.field}>Sprint deposit ($2,500+)<strong>{depositSigned ? "Yes" : "No"}</strong></div>
-            <div className={styles.field}>Gross paid since start<strong>{money((revenue?.grossCents ?? 0) / 100)}</strong></div>
+            <div className={styles.field}>Gross paid before fees/refunds since start<strong>{money((revenue?.grossCents ?? 0) / 100)}</strong></div>
           </> : <>
             <label className={styles.field}>Kits sold ($47)
               <input className={styles.input} type="number" min={0} max={KITS_GOAL} value={manual.kits} onChange={(e) => setManual({ ...manual, kits: Math.min(KITS_GOAL, Math.max(0, Number(e.target.value) || 0)) })} />
             </label>
-            <label className={styles.field}>Sprint deposit signed ($2,500)
-              <input type="checkbox" checked={manual.deposit} onChange={(e) => setManual({ ...manual, deposit: e.target.checked })} />
-            </label>
           </>}
-          <label className={styles.field}>Dashboard token
-            <input className={styles.input} style={{ width: "10rem" }} type="password" autoComplete="off" value={token} onChange={(e) => saveToken(e.target.value)} placeholder="AUTOGROUP_DASH_TOKEN" />
-          </label>
-          {token && !stripeLive && revenue?.reason && <p className={styles.muted} style={{ margin: "4px 0 0" }}>Stripe not connected: {revenue.reason}.</p>}
+          {!ledgerConnected && revenue?.reason && <p className={styles.muted} style={{ margin: "4px 0 0" }}>Stripe reporting unavailable: {revenue.reason}.</p>}
         </section>
 
         <section className={styles.card}>
@@ -341,8 +317,8 @@ export default function AutogroupPage() {
 
       <section className={styles.card} style={{ marginTop: 16 }}>
         <h2>Ops feed</h2>
-        {!token && <p className={styles.muted}>Enter the dashboard token to load open PRs, CI and the Linear HQ update.</p>}
-        {token && ops?.reason && <p className={styles.muted}>Ops feed unavailable: {ops.reason}.</p>}
+        <p className={styles.muted}>Read-only integrations report their connection state below; missing credentials are not inferred or replaced with estimates.</p>
+        {ops?.reason && <p className={styles.muted}>Ops feed unavailable: {ops.reason}.</p>}
         {ops?.github && (ops.github.connected ? (
           ops.github.pulls?.length ? ops.github.pulls.map((pr) => (
             <div key={`${pr.repo}#${pr.number}`} className={styles.row}>

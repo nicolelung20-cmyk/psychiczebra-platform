@@ -1,8 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
+const PROTECTED_PREFIXES = [
+  "/hermes",
+  "/autogroup",
+  "/api/autogroup",
+  "/command-center",
+  "/opensea",
+  "/api/command-center",
+  "/api/opensea",
+] as const;
+
 function isProtectedPath(pathname: string) {
-  return pathname === "/hermes" || pathname.startsWith("/hermes/");
+  return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 function getLoginRedirect(request: NextRequest) {
@@ -27,7 +37,10 @@ export async function updateSession(request: NextRequest) {
   const settings = getSupabaseSettings();
 
   if (!settings) {
-    return isProtectedPath(request.nextUrl.pathname) ? getLoginRedirect(request) : response;
+    if (!isProtectedPath(request.nextUrl.pathname)) return response;
+    return request.nextUrl.pathname.startsWith("/api/")
+      ? NextResponse.json({ error: "Authentication service unavailable" }, { status: 503, headers: { "Cache-Control": "private, no-store" } })
+      : getLoginRedirect(request);
   }
 
   const supabase = createServerClient(settings.url, settings.publishableKey, {
@@ -46,8 +59,24 @@ export async function updateSession(request: NextRequest) {
 
   // getClaims verifies the JWT signature before using claims for route protection.
   const { data, error } = await supabase.auth.getClaims();
-  if (isProtectedPath(request.nextUrl.pathname) && (error || !data?.claims)) {
-    return getLoginRedirect(request);
+  const protectedPath = isProtectedPath(request.nextUrl.pathname);
+  const apiPath = request.nextUrl.pathname.startsWith("/api/");
+  const ownerEmail = process.env.ELEVAT_OWNER_EMAIL?.trim().toLowerCase();
+  const claimEmail = typeof data?.claims?.email === "string" ? data.claims.email.trim().toLowerCase() : "";
+
+  if (protectedPath && (!ownerEmail || error || !data?.claims)) {
+    return apiPath
+      ? NextResponse.json(
+          { error: ownerEmail ? "Unauthorized" : "Owner access is not configured" },
+          { status: ownerEmail ? 401 : 503, headers: { "Cache-Control": "private, no-store" } },
+        )
+      : getLoginRedirect(request);
+  }
+
+  if (protectedPath && claimEmail !== ownerEmail) {
+    return apiPath
+      ? NextResponse.json({ error: "Forbidden" }, { status: 403, headers: { "Cache-Control": "private, no-store" } })
+      : getLoginRedirect(request);
   }
 
   return response;

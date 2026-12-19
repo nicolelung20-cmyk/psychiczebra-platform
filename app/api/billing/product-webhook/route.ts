@@ -1,29 +1,27 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import {
+  isValidWorkflowKitWebhookSession,
+  shouldUpdateWorkflowKitLedger,
+  verifyStripeSignature,
+} from "@/lib/workflow-brief-kit-integrity.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PAYMENT_LINK_ID = "plink_1UGfrw0t6SDBlU8gNn6N5MwR";
-const PRODUCT_ID = "prod_VHEKO9lALM6JKQ";
-const PRICE_CENTS = 4700;
-
-function isValidSignature(signature: string | null, body: string, secret: string) {
-  if (!signature) return false;
-  const parts = Object.fromEntries(signature.split(",").map((part) => {
-    const [key, value] = part.split("=");
-    return [key, value];
-  }));
-  const timestamp = parts.t;
-  const received = parts.v1;
-  if (!timestamp || !received || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
-  return received.length === expected.length && timingSafeEqual(Buffer.from(received), Buffer.from(expected));
-}
+const WEBHOOK_CONFIG = {
+  livemode: true,
+  paymentLinkIds: [
+    "plink_1UGfrw0t6SDBlU8gNn6N5MwR",
+    "plink_1Uefex0t6SDBlU8gcLYeDNFb",
+  ],
+  productId: "prod_VHEKO9lALM6JKQ",
+  priceId: "price_1UGfrm0t6SDBlU8genTsVpTP",
+};
 
 type CheckoutSession = {
   id?: string;
+  livemode?: boolean;
   status?: string;
   payment_status?: string;
   mode?: string;
@@ -41,7 +39,7 @@ type StripeEvent = { id?: string; type?: string; data?: { object?: CheckoutSessi
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_PRODUCT_WEBHOOK_SECRET;
   const body = await request.text();
-  if (!secret || !isValidSignature(request.headers.get("stripe-signature"), body, secret)) {
+  if (!secret || !verifyStripeSignature(request.headers.get("stripe-signature"), body, secret)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
   }
 
@@ -59,20 +57,14 @@ export async function POST(request: Request) {
 
   const session = event.data?.object;
   if (!session?.id) return NextResponse.json({ error: "Missing Checkout Session." }, { status: 400 });
-  if (session.payment_link !== PAYMENT_LINK_ID && session.metadata?.product_sku !== "workflow-brief-kit") {
+  if (!WEBHOOK_CONFIG.paymentLinkIds.includes(session.payment_link ?? "")) {
     return NextResponse.json({ received: true, ignored: true });
   }
   if (session.payment_status !== "paid") {
     return NextResponse.json({ received: true, skipped: "payment_not_confirmed" });
   }
-  if (
-    session.status !== "complete" ||
-    session.mode !== "payment" ||
-    session.amount_total !== PRICE_CENTS ||
-    session.currency !== "usd" ||
-    (session.metadata?.product_id && session.metadata.product_id !== PRODUCT_ID)
-  ) {
-    return NextResponse.json({ error: "Paid session does not match the expected product and price." }, { status: 400 });
+  if (!isValidWorkflowKitWebhookSession(session, WEBHOOK_CONFIG)) {
+    return NextResponse.json({ error: "Paid session does not match the verified live Workflow Brief Kit product and price." }, { status: 400 });
   }
 
   const paymentIntentId = typeof session.payment_intent === "string"
@@ -81,12 +73,23 @@ export async function POST(request: Request) {
 
   try {
     const supabase = createServiceClient();
+    const { data: existing, error: lookupError } = await supabase
+      .from("revenue_transactions")
+      .select("status")
+      .eq("stripe_session_id", session.id)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+
+    if (!shouldUpdateWorkflowKitLedger(existing?.status ?? null, "paid")) {
+      return NextResponse.json({ received: true, already_terminal: true });
+    }
+
     const { error } = await supabase.from("revenue_transactions").upsert({
       stripe_session_id: session.id,
       stripe_payment_intent_id: paymentIntentId,
       email: session.customer_details?.email ?? session.customer_email ?? null,
       product: "Elevat Workflow Brief Kit",
-      amount_cents: PRICE_CENTS,
+      amount_cents: 4700,
       currency: "usd",
       status: "paid",
       updated_at: new Date().toISOString(),

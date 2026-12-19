@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EAI — Elevated AI | Executive AI Implementation",
+  title: "Elevat AI | Workflow Brief Kit",
   description:
-    "AI implementation engagements for executive teams ready to move from strategy to responsible action.",
+    "A practical, self-guided workbook to choose, scope, and test one business workflow. Start with the free Revenue Leak Check.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

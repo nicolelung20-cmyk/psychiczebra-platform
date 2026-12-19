@@ -3,6 +3,7 @@ import { buildAutogroupSnapshot } from "../../../../src/autogroup247.js";
 
 export const dynamic = "force-dynamic";
 
+// This endpoint is protected by the verified Supabase session in proxy.ts.
 export async function GET() {
   const raw = process.env.AUTOGROUP_ACCOUNTS ?? "[]";
   let accounts: unknown[] = [];
@@ -12,5 +13,7 @@ export async function GET() {
   } catch {
     accounts = [];
   }
-  return NextResponse.json(buildAutogroupSnapshot(accounts));
+  return NextResponse.json(buildAutogroupSnapshot(accounts), {
+    headers: { "Cache-Control": "private, no-store, max-age=0" },
+  });
 }

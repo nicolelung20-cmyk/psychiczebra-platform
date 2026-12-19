@@ -1,173 +1,185 @@
 export const WORKFLOW_BRIEF_KIT = String.raw`# Elevat AI — Workflow Brief Kit
 
-**Version:** 1.0  
-**Purpose:** Turn one clear offer into a measurable lead-to-cash process.  
-**Use:** Copy this kit, fill in the blanks, and run one small test before automating.
+**Version:** 1.1  
+**Purpose:** Choose, scope, and test one practical business workflow.  
+**Time:** About 60–90 minutes.  
+**Format:** Self-guided workbook. No call or meeting is required.
+
+## What you will finish with
+
+- A ranked shortlist of candidate workflows.
+- A map of how one workflow works today.
+- Clear human-review, AI-assistance, and automation boundaries.
+- A one-page Workflow Brief you can use internally or hand to an implementation partner.
+- A 30-day test plan with measurable acceptance criteria.
+
+This kit is a planning workbook. It does not include software, integrations, custom implementation, or a promise of revenue, savings, accuracy, or adoption. You can complete it independently.
 
 ---
 
-## 1. The revenue loop
+## Part 1 — Choose the right workflow
 
-Use the same states for every prospect or order:
+A workflow is a repeatable piece of work with a clear start, an end, and an owner. “Customer support” is a department. “Draft a first response to a routine delivery question” is a workflow.
 
-1. **VISITOR** — reached the offer page.
-2. **LEAD_CAPTURED** — gave permission to be contacted and supplied a usable contact route.
-3. **QUALIFIED** — has a relevant problem, authority/access, and a plausible timeline.
-4. **OFFERED** — received a specific scope, price, and next step.
-5. **CHECKOUT_STARTED** — opened checkout; this is not revenue.
-6. **PAYMENT_PENDING** — checkout completed but the processor has not confirmed funds.
-7. **PAID_CONFIRMED** — processor records a successful payment.
-8. **DELIVERED** — promised product or service was provided.
-9. **ACCEPTED** — customer confirms receipt or the agreed acceptance condition is met.
+List five to eight candidate workflows.
 
-Exception states: **CANCELLED**, **REFUNDED**, **DISPUTED**, and **NEEDS_HUMAN_REVIEW**.
+| # | Workflow (verb + object) | Current owner | How often? | What gets stuck? |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+| 6 | | | | |
 
-**Money rule:** count revenue only when the payment processor confirms payment. A click, open checkout, screenshot, email, or success-page visit is not proof of payment.
+Score each candidate from 1 (low) to 5 (high).
 
-## 2. One-page offer brief
-
-Fill in before promoting:
-
-- **Buyer:** [Who has the problem?]
-- **Problem:** [What costly or frustrating gap do they have?]
-- **Outcome:** [What concrete deliverable will they receive?]
-- **Scope:** [What is included?]
-- **Exclusions:** [What is not included?]
-- **Price and currency:** [$___ USD]
-- **Delivery deadline:** [e.g. within 2 business days after intake]
-- **Required customer input:** [What must they provide?]
-- **Delivery channel:** [secure download / email / meeting]
-- **Support boundary:** [what follow-up is included?]
-- **Refund/cancellation terms:** [publish clear terms before checkout]
-- **Proof of completion:** [delivery log, receipt, or customer acceptance]
-
-Avoid guaranteed revenue, savings, or performance claims unless you can substantiate them.
-
-## 3. Lead capture and qualification
-
-Collect only what is needed, with clear consent to follow up:
-
-| Field | Why it matters |
+| Criterion | A score of 5 means |
 |---|---|
-| Name and work email | Reply to the prospect |
-| Company / role | Understand the context |
-| Main bottleneck | Identify the real problem |
-| Current process | Establish a baseline |
-| Desired outcome | Scope the offer |
-| Timeline | Decide the next step |
-| Budget fit | Avoid proposing an unsuitable package |
-| Consent and source | Respect contact preference and attribution |
+| Frequency | Happens daily or weekly |
+| Time cost | Consumes meaningful recurring time |
+| Clear steps | The current process can be described today |
+| Safe data | Does not require sensitive personal or regulated data |
+| Checkable output | A person can quickly verify whether the result is correct |
+| Low stakes | An error is easy to catch and reverse before customer impact |
 
-Qualification questions:
-- What happens between the first inquiry and getting paid?
-- Where do prospects most often stall or disappear?
-- How is follow-up assigned and measured today?
-- What happens after payment, and how is delivery confirmed?
-- What one metric would show improvement in 30 days?
+| Workflow | Frequency | Time | Clear steps | Safe data | Checkable | Low stakes | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
 
-Do not collect sensitive personal information unless genuinely required.
+**Selection rule:** Start with a high-scoring workflow only when Safe data and Low stakes are both at least 3. If the top two are close, choose the one with clearer steps. If nothing is clear enough, document the current process before automating it.
 
-## 4. Follow-up templates
+**Chosen workflow:** ________________________________________
 
-**First reply**
-> Thanks for reaching out. To see whether I can help, what is the biggest gap between inquiry, payment, and delivery in your current process? If you share the current steps and the outcome you want, I’ll recommend a practical next step.
+## Part 2 — Map the process as it really works
 
-**After sending an offer**
-> Quick follow-up on the [offer name] brief I sent. It covers [specific outcome] for [price] and includes [deliverables]. If the scope fits, you can use the checkout link in the brief; if not, tell me what needs to change.
+Do not describe the ideal process. Include workarounds, re-entry, waiting, and exceptions.
 
-**After confirmed payment**
-> Payment is confirmed. Your next step is [intake link / required information]. Delivery is due [date/time] once the required intake is complete. I’ll confirm when the deliverable is ready.
+| Step | What happens | Who owns it? | Tool or location | Approx. time | Common failure |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+| 6 | | | | | |
 
-**If payment is pending**
-> Checkout has not yet been confirmed as paid. Please wait for the processor confirmation before treating the order as active. If you were charged but do not see confirmation, contact support with the checkout receipt—never send full card details.
+Then answer:
 
-## 5. Payment and fulfillment checklist
+1. **Trigger:** What starts the work?
+2. **Inputs:** What information is required?
+3. **Output:** What must be produced, and where does it go?
+4. **Handoffs:** Who receives the work next?
+5. **Judgment:** Which steps require human judgment?
+6. **Failure path:** Who notices and fixes an error?
 
-Before launch:
-- [ ] Offer name, scope, price, currency, and refund terms match the checkout page.
-- [ ] A server-side webhook verifies the processor signature.
-- [ ] Only confirmed successful payments create paid records.
-- [ ] Each processor session/event is processed idempotently (retries do not create duplicate orders).
-- [ ] Product identity and amount are checked before fulfillment.
-- [ ] Delivery route checks payment with the processor server-side; it does not trust a query parameter alone.
-- [ ] Delivery is recorded with a timestamp.
-- [ ] Failed or ambiguous events go to a review queue; no manual “paid” override without evidence.
-- [ ] Refunds/disputes suspend or review access according to published policy.
-- [ ] A real test-mode checkout is completed before relying on the flow; never run a test charge on a live account.
+## Part 3 — Set the human and AI boundaries
 
-After each order:
-- [ ] Confirm paid status in the processor.
-- [ ] Match the order/session ID and product.
-- [ ] Deliver only the purchased item.
-- [ ] Record delivery timestamp and method.
-- [ ] Confirm customer receipt where appropriate.
-- [ ] Reconcile gross amount, refunds, fees, and net payout separately.
+Use this table to define what is safe to test.
 
-## 6. Automation brief template
+| Workflow activity | Human only | AI drafts; human reviews | Possible automation after testing |
+|---|---|---|---|
+| Gathering and validating inputs | | | |
+| Summarizing or classifying information | | | |
+| Drafting an internal response | | | |
+| Making a final decision | | | |
+| Sending, publishing, paying, or changing records | | | |
 
-Copy for each automation candidate:
+Keep these boundaries:
 
-- **Trigger:** [specific event]
-- **Preconditions:** [what must be true]
-- **Inputs:** [minimum required fields]
-- **Action:** [one concrete operation]
-- **Success evidence:** [database row / provider event / delivery receipt]
-- **Failure path:** [retry, queue, or human review]
-- **Idempotency key:** [stable event/order ID]
-- **Permissions:** [least privilege]
-- **Customer impact:** [what they see]
-- **Rollback:** [how to disable safely]
-- **Owner:** [person accountable]
-- **Metric:** [conversion, response time, error rate, fulfillment time]
+- Anything customer-facing starts with human review.
+- Payments, refunds, contracts, legal commitments, and irreversible actions require explicit human approval.
+- Decisions about hiring, pay, discipline, eligibility, or access to essential services stay with a qualified human.
+- Do not paste passwords, payment-card data, private customer lists, health data, or other sensitive records into an AI tool.
+- “Possible automation” is a hypothesis to test, not permission to deploy.
 
-Automate repetitive, reversible work first. Keep refunds, unusual payments, legal commitments, and irreversible money movement behind explicit human approval.
+**Allowed data:** ________________________________________
 
-## 7. Minimal KPI tracker
+**Prohibited data:** ________________________________________
 
-Record weekly, with definitions held constant:
+**Person responsible for approving data use:** ________________________________________
 
-| Metric | Formula |
-|---|---|
-| Qualified lead rate | qualified leads / captured leads |
-| Offer rate | offers sent / qualified leads |
-| Checkout conversion | paid orders / checkout starts |
-| Confirmed gross sales | sum of processor-confirmed successful payments |
-| Refund rate | refunded amount / gross successful payments |
-| Delivery time | delivered timestamp − confirmed paid timestamp |
-| Fulfillment success | delivered orders / paid orders |
-| Customer acceptance | accepted orders / delivered orders |
+## Part 4 — Create the one-page Workflow Brief
 
-Separate **gross sales**, **processor fees**, **refunds**, **disputes**, and **payouts received**. A payout is not the same measure as a new sale.
+Copy and complete this page. Mark unknowns rather than inventing details.
 
-## 8. First 48 hours
+### Workflow Brief: [name]
 
-**Hours 0–4**
-- Pick one buyer and one painful problem.
-- Write the offer brief and state exclusions.
-- Make the checkout page match the offer.
+- **Owner:** [accountable person]
+- **Date / version:** [date / version]
+- **Goal:** [one sentence describing the intended improvement]
+- **Trigger and inputs:** [what starts the workflow and what it needs]
+- **Output:** [what is produced, in what format, and where it goes]
+- **Current steps:** [three to six real steps]
+- **Proposed split:** [human tasks / AI draft tasks / automation candidates]
+- **Data rules:** [permitted data / prohibited data]
+- **Baseline:** [measured value, or “unknown — measure first”]
+- **Success measure:** [one number and its definition]
+- **Target:** [a hypothesis to test, not a promise]
+- **Test period:** [start and end dates]
+- **Acceptance criteria:** [three checks a person can verify]
+- **Known risks:** [what could fail and who will notice]
+- **Out of scope:** [what this first version will not do]
 
-**Hours 4–12**
-- Walk the buyer path on mobile.
-- Check privacy, contact consent, cancellation/refund terms, and the post-payment destination.
-- Run a test-mode purchase and refund if test mode is available.
+A person unfamiliar with the process should be able to understand the goal, owner, inputs, output, boundaries, and definition of done from this page.
 
-**Hours 12–24**
-- Ask three relevant people for feedback; do not spam or imply endorsement.
-- Record objections and refine scope, not just copy.
+## Part 5 — Connect the workflow to lead-to-cash
 
-**Hours 24–48**
-- Process the first genuine order only after the payment and delivery controls are verified.
-- Measure each state in the revenue loop.
-- Fix the largest observed drop-off before adding more tools or spend.
+If the workflow affects sales or fulfillment, map the customer journey too.
 
-## 9. Weekly review
+| Stage | What must happen | Evidence to record |
+|---|---|---|
+| Visitor | A person reaches the offer | Aggregate page visits |
+| Lead captured | A person voluntarily provides a contact route | Consent and timestamp |
+| Qualified | The need and fit are understood | Qualification criteria |
+| Offer made | Scope, price, and next step are clear | Offer record |
+| Checkout started | Buyer opens checkout | Checkout session |
+| Payment confirmed | Processor confirms successful payment | Processor-paid status |
+| Delivered | The purchased item is provided | Delivery timestamp |
+| Accepted | The agreed receipt condition is met | Acceptance or support record |
 
-Answer:
-1. Which state lost the most qualified prospects?
-2. What evidence supports that conclusion?
-3. What is the smallest reversible change to test?
-4. What result would prove or disprove the change?
-5. Did any payment, delivery, refund, or dispute need manual review?
+**Money rule:** A click, checkout start, screenshot, or success-page visit is not revenue. Count a sale only after the payment processor confirms successful payment. Keep gross sales, fees, refunds, disputes, and payouts separate.
 
-**Operating rule:** verify the event, execute the smallest safe action, record the outcome, and improve from observed results—not assumptions.
+## Part 6 — Run a small 30-day test
+
+| Period | Work | Evidence |
+|---|---|---|
+| Week 1 | Document the baseline and confirm the workflow owner | Current steps and baseline |
+| Week 2 | Test the smallest reversible change with human review | Test log and errors |
+| Week 3 | Compare results with the baseline using the same definition | Before/after measure |
+| Week 4 | Decide to continue, revise, or stop | Decision and rationale |
+
+Do not claim improvement if the baseline, sample, or measurement period is missing. Record what happened, including failures.
+
+## Part 7 — Reusable prompts
+
+Use only approved tools and non-sensitive information.
+
+1. “Turn these process notes into a one-page Workflow Brief. Mark every assumption as [ASSUMPTION] and every missing fact as [UNKNOWN].”
+2. “Review this workflow for privacy, security, customer-impact, and reversibility risks. Do not recommend automation where the data or consequences are unclear.”
+3. “Suggest three acceptance criteria that a person can verify quickly without trusting the AI output.”
+4. “Create a 30-day test plan with one baseline metric, one follow-up metric, and a clear stop condition.”
+
+## Part 8 — Final readiness check
+
+- [ ] One person owns the workflow and its outcome.
+- [ ] The current steps are written down.
+- [ ] Inputs and data restrictions are understood.
+- [ ] Customer-facing output has a human review point.
+- [ ] Payment and irreversible actions remain approval-gated.
+- [ ] A baseline can be measured without building new analytics.
+- [ ] A person can stop the test if it behaves unexpectedly.
+- [ ] The success measure and test period are defined.
+
+If several boxes remain unchecked, fix those gaps before adding automation.
+
+## What this kit does not include
+
+This is a self-guided digital workbook. It does not include consulting, custom audit, software, integrations, or implementation. No call or meeting is included or required. For download or purchase support only, contact Elevat AI at healthybird811@agentmail.to. No business result is guaranteed.
+
+*Elevated Associates LLC · Elevat AI · Workflow Brief Kit v1.1*
 `;

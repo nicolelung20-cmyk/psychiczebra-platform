@@ -1,18 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const LEGAL_LAST_UPDATED = "September 26, 2026";
+export const LEGAL_LAST_UPDATED = "December 19, 2026";
+export const SUPPORT_EMAIL = "healthybird811@agentmail.to";
 
 export function LegalPage({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   return (
     <main className="site-shell legal-page">
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="Elevated AI home">
+        <Link className="brand" href="/" aria-label="Elevat AI home">
           <span className="brand-mark">E</span>
-          <span>
-            <strong>EAI</strong>
-            <small>Elevated AI &middot; Elevated Associates LLC</small>
-          </span>
+          <span><strong>ELEVAT AI</strong><small>Elevated Associates LLC</small></span>
         </Link>
       </header>
       <article className="legal-body">
@@ -21,8 +19,9 @@ export function LegalPage({ title, children }: Readonly<{ title: string; childre
         {children}
         <h2>Contact</h2>
         <p>
-          Questions about this page? Reach Elevated Associates LLC through the{" "}
-          <Link href="/#discovery">contact form</Link> on our home page.
+          For questions, purchase support, or privacy requests, email{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+          For purchase issues, include your Stripe receipt ID. Never email full payment-card details.
         </p>
       </article>
     </main>

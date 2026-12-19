@@ -1,218 +1,184 @@
-# The Workflow Brief Kit
+# Elevat AI — Workflow Brief Kit
 
-**Choose and scope your first AI workflow, in one working session.**
+**Version:** 1.1  
+**Purpose:** Choose, scope, and test one practical business workflow.  
+**Time:** About 60–90 minutes.  
+**Format:** Self-guided workbook. No call or meeting is required.
 
-By Elevated Associates LLC (Elevated AI). Version 1.0.
+## What you will finish with
 
----
+- A ranked shortlist of candidate workflows.
+- A map of how one workflow works today.
+- Clear human-review, AI-assistance, and automation boundaries.
+- A one-page Workflow Brief you can use internally or hand to an implementation partner.
+- A 30-day test plan with measurable acceptance criteria.
 
-## What this is, and what it is not
-
-This is a fill-in workbook. You work through five steps and finish with a one-page **Workflow Brief**: a clear, bounded description of one workflow that you could hand to a teammate, a vendor, or an AI tool and get something useful back.
-
-It will help you decide *which* workflow to start with and *what "done" means*. It does not promise savings, revenue, accuracy or adoption. Every number you write down here is a hypothesis you will check, not a fact.
-
-**Time needed:** 60 to 90 minutes. **You need:** this document, a copy you can edit, and one person who knows how the work is done today (that may be you).
-
----
-
-## Step 1. List candidate workflows (10 minutes)
-
-A workflow is a repeatable piece of work with a start, an end and an owner. "Customer support" is a department. "Draft a first reply to a refund request" is a workflow.
-
-List five to eight. Don't judge yet.
-
-| # | Workflow (verb + object) | Who does it today | How often |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-
-Prompts to find them: What do you re-type or re-paste every week? What waits in someone's inbox until they have time? What do new hires always ask how to do? Where do you copy information from one place to another?
+This kit is a planning workbook. It does not include software, integrations, custom implementation, or a promise of revenue, savings, accuracy, or adoption. You can complete it independently.
 
 ---
 
-## Step 2. Score each one (15 minutes)
+## Part 1 — Choose the right workflow
 
-Score each candidate 1 (low) to 5 (high) on the six questions. Be honest; a low score is useful information.
+A workflow is a repeatable piece of work with a clear start, an end, and an owner. “Customer support” is a department. “Draft a first response to a routine delivery question” is a workflow.
 
-| Question | What a 5 means |
-|---|---|
-| **Frequency** | Happens daily or weekly |
-| **Time cost** | Takes a real chunk of someone's week |
-| **Clear steps** | You could write the steps down today |
-| **Safe data** | No sensitive personal, legal, financial or health data involved |
-| **Checkable output** | A person can tell quickly whether the result is right |
-| **Low stakes** | A mistake is cheap to catch and fix before it reaches a customer |
+List five to eight candidate workflows.
 
-| # | Freq. | Time | Steps | Data | Check | Stakes | **Total** |
-|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
-| 4 | | | | | | | |
-| 5 | | | | | | | |
-| 6 | | | | | | | |
-
-**How to read it**
-
-- **Pick the highest total, but only if Safe data and Low stakes are both 3 or more.** A high-scoring workflow with sensitive data or costly mistakes is not a first workflow. Park it.
-- If the top two are within two points of each other, choose the one with the clearer steps. A clear process is easier to improve than a vague one.
-- If nothing scores 3 or more on Clear steps, your first task is to write down how the work is actually done. That alone is worth doing.
-
-**Your chosen workflow:** ________________________________________
-
----
-
-## Step 3. Map how it works today (15 minutes)
-
-Write the real steps, including the awkward ones. Do not describe how it is supposed to work.
-
-| Step | What happens | Who | Tool or place | Rough time |
+| # | Workflow (verb + object) | Current owner | How often? | What gets stuck? |
 |---|---|---|---|---|
 | 1 | | | | |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
+| 6 | | | | |
+
+Score each candidate from 1 (low) to 5 (high).
+
+| Criterion | A score of 5 means |
+|---|---|
+| Frequency | Happens daily or weekly |
+| Time cost | Consumes meaningful recurring time |
+| Clear steps | The current process can be described today |
+| Safe data | Does not require sensitive personal or regulated data |
+| Checkable output | A person can quickly verify whether the result is correct |
+| Low stakes | An error is easy to catch and reverse before customer impact |
+
+| Workflow | Frequency | Time | Clear steps | Safe data | Checkable | Low stakes | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
+
+**Selection rule:** Start with a high-scoring workflow only when Safe data and Low stakes are both at least 3. If the top two are close, choose the one with clearer steps. If nothing is clear enough, document the current process before automating it.
+
+**Chosen workflow:** ________________________________________
+
+## Part 2 — Map the process as it really works
+
+Do not describe the ideal process. Include workarounds, re-entry, waiting, and exceptions.
+
+| Step | What happens | Who owns it? | Tool or location | Approx. time | Common failure |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+| 6 | | | | | |
 
 Then answer:
 
-1. **Trigger.** What starts this workflow? (An email, a form, a date, a request.)
-2. **Inputs.** What information does the person need in front of them?
-3. **Output.** What exactly is produced, and where does it go?
-4. **Judgment calls.** Which steps need a person's judgment, not just effort?
-5. **Where does it go wrong today?** Late, inconsistent, missing details, rework?
+1. **Trigger:** What starts the work?
+2. **Inputs:** What information is required?
+3. **Output:** What must be produced, and where does it go?
+4. **Handoffs:** Who receives the work next?
+5. **Judgment:** Which steps require human judgment?
+6. **Failure path:** Who notices and fixes an error?
 
----
+## Part 3 — Set the human and AI boundaries
 
-## Step 4. Decide the boundary (15 minutes)
+Use this table to define what is safe to test.
 
-This step is what separates a useful brief from a wish. For each line, choose one.
-
-| Part of the workflow | Keep human | AI drafts, human reviews | Candidate for automation later |
+| Workflow activity | Human only | AI drafts; human reviews | Possible automation after testing |
 |---|---|---|---|
-| Gathering inputs | | | |
-| First draft or first pass | | | |
-| Final decision or sign-off | | | |
-| Sending or publishing | | | |
+| Gathering and validating inputs | | | |
+| Summarizing or classifying information | | | |
+| Drafting an internal response | | | |
+| Making a final decision | | | |
+| Sending, publishing, paying, or changing records | | | |
 
-**Rules of thumb**
+Keep these boundaries:
 
-- Anything that reaches a customer, a regulator or a payment is **human-reviewed**, at least at the start.
-- Final decisions about people (hiring, pay, discipline, eligibility) stay **human**. Do not use this kit to automate them.
-- "Candidate for automation later" is a place to park ideas, not a plan.
+- Anything customer-facing starts with human review.
+- Payments, refunds, contracts, legal commitments, and irreversible actions require explicit human approval.
+- Decisions about hiring, pay, discipline, eligibility, or access to essential services stay with a qualified human.
+- Do not paste passwords, payment-card data, private customer lists, health data, or other sensitive records into an AI tool.
+- “Possible automation” is a hypothesis to test, not permission to deploy.
 
-**Data rules.** Write what may and may not be pasted into any AI tool for this workflow. If you are unsure, the answer is "no" until you have checked your organisation's policy.
+**Allowed data:** ________________________________________
 
-- May use: ________________________________________
-- Must never use: ________________________________________
-- Who confirms the policy: ________________________________________
+**Prohibited data:** ________________________________________
 
----
+**Person responsible for approving data use:** ________________________________________
 
-## Step 5. Write the one-page Workflow Brief (20 minutes)
+## Part 4 — Create the one-page Workflow Brief
 
-Copy this page into its own document and fill it in. Keep it to one page.
+Copy and complete this page. Mark unknowns rather than inventing details.
 
-> ### Workflow Brief: [name]
->
-> **Owner:** [person accountable]  **Date:** [date]  **Version:** 1
->
-> **Goal (one sentence).** [What should be better, for whom?]
->
-> **Trigger and inputs.** [What starts it, what information is needed.]
->
-> **Output.** [What is produced, in what format, delivered where.]
->
-> **Current process (3 to 6 steps).** [From Step 3.]
->
-> **Proposed split.** Human: [..]. AI drafts, human reviews: [..].
->
-> **Data rules.** May use: [..]. Must never use: [..].
->
-> **Success measure.** [One number you can actually collect.]
-> **Baseline today:** [measured, or "unknown, measure first"]
-> **Target (hypothesis):** [a number you will test, not a promise]
-> **Measured over:** [period]
->
-> **Acceptance criteria.** The work counts as done when: (1) [..], (2) [..], (3) [..].
->
-> **Known risks.** [What could go wrong, and who notices.]
->
-> **Out of scope.** [What this brief deliberately does not cover.]
->
-> **First 30 days.** Week 1: [..]. Week 2: [..]. Week 3: [..]. Week 4: review against the success measure and decide to continue, change or stop.
+### Workflow Brief: [name]
 
-**Check your brief.** Someone who has never seen this workflow should be able to read it and say: what is being done, who owns it, what "good" looks like, and what is off limits. If they can't, tighten it.
+- **Owner:** [accountable person]
+- **Date / version:** [date / version]
+- **Goal:** [one sentence describing the intended improvement]
+- **Trigger and inputs:** [what starts the workflow and what it needs]
+- **Output:** [what is produced, in what format, and where it goes]
+- **Current steps:** [three to six real steps]
+- **Proposed split:** [human tasks / AI draft tasks / automation candidates]
+- **Data rules:** [permitted data / prohibited data]
+- **Baseline:** [measured value, or “unknown — measure first”]
+- **Success measure:** [one number and its definition]
+- **Target:** [a hypothesis to test, not a promise]
+- **Test period:** [start and end dates]
+- **Acceptance criteria:** [three checks a person can verify]
+- **Known risks:** [what could fail and who will notice]
+- **Out of scope:** [what this first version will not do]
 
----
+A person unfamiliar with the process should be able to understand the goal, owner, inputs, output, boundaries, and definition of done from this page.
 
-## Illustrative example (hypothetical, not a client case)
+## Part 5 — Connect the workflow to lead-to-cash
 
-*This example is invented to show the format. It is not a customer result and the numbers are made up.*
+If the workflow affects sales or fulfillment, map the customer journey too.
 
-> ### Workflow Brief: First-draft replies to routine refund requests
->
-> **Owner:** Support lead  **Version:** 1
->
-> **Goal.** Cut the time a support agent spends writing a first reply to routine refund requests, without changing who approves refunds.
->
-> **Trigger and inputs.** A refund request arrives in the shared inbox. Needed: the order number, the refund policy page, and the customer's message.
->
-> **Output.** A draft reply, saved as a draft in the helpdesk, never sent automatically.
->
-> **Proposed split.** Human: approving or refusing the refund, sending the reply, anything involving a complaint or legal wording. AI drafts, human reviews: the wording of the first reply.
->
-> **Data rules.** May use: the refund policy and the customer's message text. Must never use: payment card details, health information, or other customers' records.
->
-> **Success measure.** Median minutes from request opened to reply sent. **Baseline:** measure for two weeks first. **Target (hypothesis):** lower than baseline; set the number after the baseline exists.
->
-> **Acceptance criteria.** (1) Every draft is reviewed by a person before sending. (2) No draft contains a refund promise that the agent did not approve. (3) Agents can edit or discard any draft in one click.
->
-> **Out of scope.** Chargebacks, disputes, and any request mentioning a lawyer or regulator.
+| Stage | What must happen | Evidence to record |
+|---|---|---|
+| Visitor | A person reaches the offer | Aggregate page visits |
+| Lead captured | A person voluntarily provides a contact route | Consent and timestamp |
+| Qualified | The need and fit are understood | Qualification criteria |
+| Offer made | Scope, price, and next step are clear | Offer record |
+| Checkout started | Buyer opens checkout | Checkout session |
+| Payment confirmed | Processor confirms successful payment | Processor-paid status |
+| Delivered | The purchased item is provided | Delivery timestamp |
+| Accepted | The agreed receipt condition is met | Acceptance or support record |
 
----
+**Money rule:** A click, checkout start, screenshot, or success-page visit is not revenue. Count a sale only after the payment processor confirms successful payment. Keep gross sales, fees, refunds, disputes, and payouts separate.
 
-## Starter prompts (optional)
+## Part 6 — Run a small 30-day test
 
-If you use an AI assistant to help you write the brief, give it your Step 3 notes and the data rules first. Use a tool your organisation has approved, and never paste anything from your "must never use" list.
+| Period | Work | Evidence |
+|---|---|---|
+| Week 1 | Document the baseline and confirm the workflow owner | Current steps and baseline |
+| Week 2 | Test the smallest reversible change with human review | Test log and errors |
+| Week 3 | Compare results with the baseline using the same definition | Before/after measure |
+| Week 4 | Decide to continue, revise, or stop | Decision and rationale |
 
-1. *"Here are my notes on how this workflow works today. Ask me up to ten questions about anything that is unclear before drafting a brief."*
-2. *"Turn these notes into the Workflow Brief format below. Mark anything you had to assume with [ASSUMPTION] so I can check it."*
-3. *"Read this brief as a skeptical colleague. List the five most likely ways it fails, and what a person would notice first."*
-4. *"Suggest three acceptance criteria that a person could check in under a minute each."*
+Do not claim improvement if the baseline, sample, or measurement period is missing. Record what happened, including failures.
 
-Always read the output yourself. An AI tool can sound sure and be wrong.
+## Part 7 — Reusable prompts
 
----
+Use only approved tools and non-sensitive information.
 
-## Readiness checklist
+1. “Turn these process notes into a one-page Workflow Brief. Mark every assumption as [ASSUMPTION] and every missing fact as [UNKNOWN].”
+2. “Review this workflow for privacy, security, customer-impact, and reversibility risks. Do not recommend automation where the data or consequences are unclear.”
+3. “Suggest three acceptance criteria that a person can verify quickly without trusting the AI output.”
+4. “Create a 30-day test plan with one baseline metric, one follow-up metric, and a clear stop condition.”
 
-Tick what is true today. Three or more unticked boxes means "fix those first", and that is a fine answer.
+## Part 8 — Final readiness check
 
-- [ ] One named person owns this workflow and the outcome.
-- [ ] The steps are written down, or can be this week.
-- [ ] I know what data is involved and who approves its use with AI tools.
-- [ ] A person reviews anything before it reaches a customer.
-- [ ] I can measure the success number without building anything new.
-- [ ] There is a person who can say "stop" if it is not working.
+- [ ] One person owns the workflow and its outcome.
+- [ ] The current steps are written down.
+- [ ] Inputs and data restrictions are understood.
+- [ ] Customer-facing output has a human review point.
+- [ ] Payment and irreversible actions remain approval-gated.
+- [ ] A baseline can be measured without building new analytics.
+- [ ] A person can stop the test if it behaves unexpectedly.
+- [ ] The success measure and test period are defined.
 
----
+If several boxes remain unchecked, fix those gaps before adding automation.
 
-## What to do next
+## What this kit does not include
 
-1. Run your brief for 30 days on a small scale. Review it against your success measure at the end.
-2. Keep what worked, change what didn't, and write Version 2.
-3. Then pick the next workflow and repeat the five steps.
+This is a self-guided digital workbook. It does not include consulting, custom audit, software, integrations, or implementation. No call or meeting is included or required. For download or purchase support only, contact Elevat AI at healthybird811@agentmail.to. No business result is guaranteed.
 
-**If you would like help.** Elevated AI offers a fixed-fee, two-week Executive AI Readiness Sprint (a workshop, a workflow assessment, a prioritised use-case brief and a 90-day roadmap). It is optional; this kit stands on its own. If it is useful, reply to the email your receipt came from, or visit the site you bought the kit from. We will tell you honestly if you are not ready yet.
-
----
-
-*This kit is general guidance and is not legal, security, privacy, HR, financial or regulatory advice. Check your organisation's policies before using any AI tool with real data. No result is guaranteed.*
-
-*Elevated Associates LLC. Version 1.0.*
+*Elevated Associates LLC · Elevat AI · Workflow Brief Kit v1.1*

@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       .maybeSingle();
 
     if (error) throw error;
-    if (!isVerifiedWorkflowKitLedgerRecord(record, sessionId)) {
+    if (!record || !isVerifiedWorkflowKitLedgerRecord(record, sessionId)) {
       return fail(
         "Payment confirmation is still processing, or this order is not eligible for delivery. Refresh in a moment or contact support with your Stripe receipt.",
         409,

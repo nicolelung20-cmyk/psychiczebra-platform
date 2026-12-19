@@ -12,7 +12,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service">
       <p>
         These terms govern your use of the Elevat AI website and digital products provided
-        by Elevated Associates LLC (“Elevat AI,” “we,” and “us”). By using the site or purchasing
+        by Elevated Associates LLC, an Ohio limited liability company (“Elevat AI,” “we,” and “us”). By using the site or purchasing
         a product, you agree to these terms.
       </p>
 

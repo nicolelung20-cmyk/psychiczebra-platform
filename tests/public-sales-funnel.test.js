@@ -63,6 +63,18 @@ test("internal command-center, OpenSea, and AUTOGROUP routes require a verified 
     assert.ok(middleware.includes(route), `missing protected route: ${route}`);
   }
   assert.match(middleware, /NextResponse\.json\(\{ error: "Unauthorized" \}/);
+  assert.match(middleware, /ELEVAT_OWNER_EMAIL/);
+  assert.match(middleware, /claimEmail !== ownerEmail/);
+});
+
+test("private sign-in cannot create arbitrary accounts", async () => {
+  const [auth, login] = await Promise.all([
+    read("../components/auth-panel.tsx"),
+    read("../app/login/page.tsx"),
+  ]);
+  assert.match(auth, /shouldCreateUser: false/);
+  assert.doesNotMatch(auth, /signInWithOAuth|signInWithApple/);
+  assert.match(login, /ELEVAT_OWNER_EMAIL/);
 });
 
 test("AUTOGROUP financial endpoints do not rely on browser-stored shared secrets", async () => {

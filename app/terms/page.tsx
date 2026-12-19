@@ -85,8 +85,8 @@ export default function TermsPage() {
 
       <h2>Governing law</h2>
       <p>
-        These terms are governed by the law applicable to Elevated Associates LLC and the
-        transaction, without limiting any mandatory consumer protections that apply to you.
+        These terms are governed by the laws of the State of Ohio, without regard to conflict-of-law
+        principles, except that mandatory consumer-protection laws in your jurisdiction continue to apply.
       </p>
     </LegalPage>
   );

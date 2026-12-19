@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        Elevated Associates LLC (“Elevat AI,” “we,” and “us”) provides a free browser-based
+        Elevated Associates LLC, an Ohio limited liability company (“Elevat AI,” “we,” and “us”), provides a free browser-based
         self-check and a paid downloadable Workflow Brief Kit. This policy explains the
         information used to operate those services.
       </p>

@@ -23,6 +23,8 @@ test("public legal copy does not promise subscriptions or a nonexistent contact 
   ]);
   assert.doesNotMatch(terms, /Subscriptions renew automatically|cancel a subscription/i);
   assert.doesNotMatch(refunds, /<h2>Subscriptions<\/h2>/);
+  assert.match(refunds, /case by case|individually/i);
+  assert.doesNotMatch(refunds, /generally final and non-refundable/i);
   assert.doesNotMatch(legal, /contact form/i);
   assert.match(legal, /healthybird811@agentmail\.to/);
   assert.match(terms, /Ohio limited liability company/i);

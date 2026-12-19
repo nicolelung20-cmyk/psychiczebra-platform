@@ -14,10 +14,12 @@ export async function GET(request: Request) {
     return fail("A valid live checkout session is required.", 400);
   }
 
+  let stage = "supabase_client";
   try {
     // The Stripe-signed webhook is the source of truth. This avoids depending on a
     // second Stripe API credential at download time and prevents URL-only unlocks.
     const supabase = createServiceClient();
+    stage = "ledger_lookup";
     const { data: record, error } = await supabase
       .from("revenue_transactions")
       .select("stripe_session_id, product, amount_cents, currency, status")
@@ -33,6 +35,7 @@ export async function GET(request: Request) {
     }
 
     if (record.status === "paid") {
+      stage = "mark_delivered";
       const { error: updateError } = await supabase
         .from("revenue_transactions")
         .update({ status: "delivered", updated_at: new Date().toISOString() })
@@ -51,7 +54,19 @@ export async function GET(request: Request) {
         "X-Elevat-Checkout-Mode": "live",
       },
     });
-  } catch {
+  } catch (error) {
+    const details = error instanceof Error
+      ? {
+          name: error.name,
+          message: error.message
+            .replace(/sb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, "[redacted]")
+            .replace(/eyJ[A-Za-z0-9._-]+/g, "[redacted]")
+            .slice(0, 200),
+          code: "code" in error ? String(error.code ?? "") : "",
+          status: "status" in error ? String(error.status ?? "") : "",
+        }
+      : { name: "UnknownError" };
+    console.error("[workflow-brief-kit-delivery] failed", { stage, ...details });
     return fail("Secure delivery is temporarily unavailable. Please retry or contact support with your Stripe receipt.", 503);
   }
 }

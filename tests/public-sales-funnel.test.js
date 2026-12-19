@@ -25,6 +25,8 @@ test("public legal copy does not promise subscriptions or a nonexistent contact 
   assert.doesNotMatch(refunds, /<h2>Subscriptions<\/h2>/);
   assert.doesNotMatch(legal, /contact form/i);
   assert.match(legal, /healthybird811@agentmail\.to/);
+  assert.match(terms, /Ohio limited liability company/i);
+  assert.match(terms, /State of Ohio/i);
 });
 
 test("privacy copy matches the local-only self-check and payment fulfillment flow", async () => {
@@ -109,4 +111,17 @@ test("owner revenue dashboard reads only the server-only verified payment ledger
   assert.match(route, /private, no-store/);
   assert.doesNotMatch(route, /STRIPE_READ_KEY|api\.stripe\.com/);
   assert.match(route, /grossBeforeFeesAndRefunds/);
+});
+
+
+test("live delivery is unlocked only by the signed Stripe webhook ledger, not a separate Stripe API secret", async () => {
+  const [delivery, webhook] = await Promise.all([
+    read("../app/api/delivery/workflow-brief-kit/route.ts"),
+    read("../app/api/billing/product-webhook/route.ts"),
+  ]);
+  assert.match(delivery, /isVerifiedWorkflowKitLedgerRecord/);
+  assert.match(delivery, /revenue_transactions/);
+  assert.match(delivery, /stripe_session_id/);
+  assert.doesNotMatch(delivery, /api\\.stripe\\.com|resolveWorkflowKitDeliveryConfig/);
+  assert.match(webhook, /shouldUpdateWorkflowKitLedger/);
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service">
       <p>
         These terms govern your use of the Elevat AI website and digital products provided
-        by Elevated Associates LLC ("Elevat AI", "we", "us"). By using the site or purchasing
+        by Elevated Associates LLC (“Elevat AI,” “we,” and “us”). By using the site or purchasing
         a product, you agree to these terms.
       </p>
 
@@ -42,7 +43,7 @@ export default function TermsPage() {
       <p>
         The kit provides general educational and planning material. It is not legal,
         financial, tax, security, privacy, HR, or regulatory advice. You are responsible
-        for reviewing your organization's policies and for decisions made using the
+        for reviewing your organisation’s policies and for decisions made using the
         material.
       </p>
 
@@ -63,7 +64,7 @@ export default function TermsPage() {
       <h2>Refunds</h2>
       <p>
         Digital product refunds and delivery remedies are described in our{" "}
-        <a href="/refunds">Refund Policy</a>. Nothing in these terms limits rights that
+        <Link href="/refunds">Refund Policy</Link>. Nothing in these terms limits rights that
         cannot legally be waived.
       </p>
 
@@ -76,7 +77,7 @@ export default function TermsPage() {
 
       <h2>Disclaimer and liability</h2>
       <p>
-        The website and kit are provided on an "as available" basis. To the extent permitted
+        The website and kit are provided on an “as available” basis. To the extent permitted
         by law, we disclaim implied warranties and are not liable for indirect or
         consequential losses arising from use of the website or kit. Nothing in these terms
         excludes liability that cannot legally be excluded.

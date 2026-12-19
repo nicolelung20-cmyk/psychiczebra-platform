@@ -1,95 +1,44 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { WORKFLOW_BRIEF_KIT } from "@/lib/workflow-brief-kit";
-import {
-  isVerifiedWorkflowKitPurchase,
-  recordWorkflowKitDelivery,
-  resolveWorkflowKitDeliveryConfig,
-} from "@/lib/workflow-brief-kit-integrity.mjs";
+import { isVerifiedWorkflowKitLedgerRecord } from "@/lib/workflow-brief-kit-integrity.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-type StripeSession = {
-  id?: string;
-  livemode?: boolean;
-  status?: string;
-  payment_status?: string;
-  mode?: string;
-  payment_link?: string | null;
-  payment_intent?: string | { id?: string } | null;
-  amount_total?: number | null;
-  currency?: string | null;
-  customer_details?: { email?: string | null; name?: string | null } | null;
-  customer_email?: string | null;
-};
-
-type StripeLineItems = {
-  data?: Array<{
-    price?: {
-      id?: string;
-      product?: string | { id?: string } | null;
-      unit_amount?: number | null;
-    };
-  }>;
-};
 
 const fail = (message: string, status: number) => NextResponse.json({ error: message }, { status });
 
 export async function GET(request: Request) {
   const sessionId = new URL(request.url).searchParams.get("session_id");
-  if (!sessionId || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) {
-    return fail("A valid live or sandbox checkout session is required.", 400);
-  }
-
-  let config;
-  try {
-    config = resolveWorkflowKitDeliveryConfig(sessionId, process.env);
-  } catch {
-    return fail("Secure delivery is temporarily unavailable. Contact support with your Stripe receipt.", 503);
+  if (!sessionId || !/^cs_live_[A-Za-z0-9]+$/.test(sessionId)) {
+    return fail("A valid live checkout session is required.", 400);
   }
 
   try {
-    const headers = { Authorization: `Bearer ${config.secretKey}` };
-    const sessionResponse = await fetch(
-      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
-      { headers, cache: "no-store" },
-    );
-    if (!sessionResponse.ok) return fail("Payment could not be verified. Refresh after checkout or contact support.", 403);
+    // The Stripe-signed webhook is the source of truth. This avoids depending on a
+    // second Stripe API credential at download time and prevents URL-only unlocks.
+    const supabase = createServiceClient();
+    const { data: record, error } = await supabase
+      .from("revenue_transactions")
+      .select("stripe_session_id, product, amount_cents, currency, status")
+      .eq("stripe_session_id", sessionId)
+      .maybeSingle();
 
-    const session = await sessionResponse.json() as StripeSession;
-    if (session.id !== sessionId) {
-      return fail("This checkout session could not be verified.", 403);
+    if (error) throw error;
+    if (!isVerifiedWorkflowKitLedgerRecord(record, sessionId)) {
+      return fail(
+        "Payment confirmation is still processing, or this order is not eligible for delivery. Refresh in a moment or contact support with your Stripe receipt.",
+        409,
+      );
     }
 
-    const itemsResponse = await fetch(
-      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}/line_items?limit=10`,
-      { headers, cache: "no-store" },
-    );
-    if (!itemsResponse.ok) return fail("The purchased item could not be verified. Contact support with your receipt.", 503);
-
-    const items = await itemsResponse.json() as StripeLineItems;
-    if (!isVerifiedWorkflowKitPurchase(session, items.data ?? [], config)) {
-      return fail("This order is not confirmed as a paid Workflow Brief Kit purchase.", 403);
-    }
-
-    // Sandbox fulfillment is deliberately isolated from the production revenue ledger.
-    // Live fulfillment records only a Stripe-verified paid order and advances it to delivered.
-    if (config.livemode) {
-      const supabase = createServiceClient();
-      const paymentIntent = typeof session.payment_intent === "string"
-        ? session.payment_intent
-        : session.payment_intent?.id ?? null;
-      await recordWorkflowKitDelivery(supabase, {
-        stripe_session_id: sessionId,
-        stripe_payment_intent_id: paymentIntent,
-        email: session.customer_details?.email ?? session.customer_email ?? null,
-        product: "Elevat Workflow Brief Kit",
-        amount_cents: 4700,
-        currency: "usd",
-        status: "delivered",
-        updated_at: new Date().toISOString(),
-      });
+    if (record.status === "paid") {
+      const { error: updateError } = await supabase
+        .from("revenue_transactions")
+        .update({ status: "delivered", updated_at: new Date().toISOString() })
+        .eq("stripe_session_id", sessionId)
+        .eq("status", "paid");
+      if (updateError) throw updateError;
     }
 
     return new Response(WORKFLOW_BRIEF_KIT, {
@@ -99,10 +48,10 @@ export async function GET(request: Request) {
         "Content-Disposition": 'attachment; filename="Elevat-AI-Workflow-Brief-Kit.md"',
         "Cache-Control": "private, no-store, max-age=0",
         "X-Content-Type-Options": "nosniff",
-        "X-Elevat-Checkout-Mode": config.mode,
+        "X-Elevat-Checkout-Mode": "live",
       },
     });
   } catch {
-    return fail("Secure delivery is temporarily unavailable. Please retry or contact support with your receipt.", 503);
+    return fail("Secure delivery is temporarily unavailable. Please retry or contact support with your Stripe receipt.", 503);
   }
 }

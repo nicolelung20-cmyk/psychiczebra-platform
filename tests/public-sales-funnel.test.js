@@ -86,3 +86,14 @@ test("no unused public consultation write endpoint remains", async () => {
   const home = await read("../app/page.tsx");
   assert.doesNotMatch(home, /ConsultationForm|api\/consultations/);
 });
+
+test("owner revenue dashboard reads only the server-only verified payment ledger", async () => {
+  const route = await read("../app/api/autogroup/revenue/route.ts");
+  assert.match(route, /createServiceClient/);
+  assert.match(route, /revenue_transactions/);
+  assert.match(route, /Elevat Workflow Brief Kit/);
+  assert.match(route, /\.in\("status", \["paid", "delivered"\]\)/);
+  assert.match(route, /private, no-store/);
+  assert.doesNotMatch(route, /STRIPE_READ_KEY|api\.stripe\.com/);
+  assert.match(route, /grossBeforeFeesAndRefunds/);
+});

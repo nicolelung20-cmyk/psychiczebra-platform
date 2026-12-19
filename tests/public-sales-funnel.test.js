@@ -76,7 +76,7 @@ test("AUTOGROUP financial endpoints do not rely on browser-stored shared secrets
   assert.doesNotMatch(routes, /AUTOGROUP_DASH_TOKEN|x-dash-token/);
   assert.doesNotMatch(page, /x-dash-token|Dashboard token|TOKEN_KEY/);
   assert.match(page, /removeItem\("autogroup_dash_token"\)/);
-  assert.match(page, /Read-only Stripe reporting is not configured/);
+  assert.match(page, /Verified payment ledger unavailable/);
 });
 
 test("no unused public consultation write endpoint remains", async () => {

@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 export default function LoginPage() {
-  const configured = isSupabaseConfigured();
+  const configured = isSupabaseConfigured() && Boolean(process.env.ELEVAT_OWNER_EMAIL?.trim());
 
   return (
     <main className="site-shell" style={{ maxWidth: 560, margin: "0 auto", padding: "40px 20px" }}>
@@ -25,7 +25,7 @@ export default function LoginPage() {
           <p className="eyebrow">PRIVATE OWNER WORKSPACE</p>
           <h2>Owner access is not available in this deployment.</h2>
           <p>
-            The public Revenue Leak Check and Workflow Brief Kit do not require an account.
+            The public Revenue Leak Check and Workflow Brief Kit do not require an account. Owner-only pages require the configured owner email and a verified Supabase session.
             This sign-in area is reserved for the private owner workspace.
           </p>
         </section>

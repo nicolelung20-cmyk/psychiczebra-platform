@@ -14,7 +14,7 @@ The private owner command-center code remains separate from the public kit. Do n
 
 ## Local development
 
-1. Install Node.js 20 or later and run `npm ci`.
+1. Install Node.js 22 or later and run `npm ci`.
 2. Copy `.env.example` to `.env.local` only when developing the private owner workspace or server-side fulfillment.
 3. Never commit `.env.local`, API keys, Stripe secrets, or Supabase service-role keys.
 4. Run `npm run dev`.

@@ -103,15 +103,23 @@ export default function AutogroupPage() {
   const [ops, setOps] = useState<Ops | null>(null);
   const [cash, setCash] = useState<Money>(EMPTY_MONEY);
 
-  const refresh = useCallback(() =>
-    fetch("/api/autogroup/status", { cache: "no-store" })
+  const refresh = useCallback((dashToken: string) => {
+    if (!dashToken) {
+      setData(null);
+      setError("Enter the dashboard token to view account status.");
+      return Promise.resolve();
+    }
+    return fetch("/api/autogroup/status", {
+      cache: "no-store",
+      headers: { "x-dash-token": dashToken },
+    })
       .then((response) => {
         if (!response.ok) throw new Error(`Status endpoint returned ${response.status}`);
         return response.json();
       })
       .then((snapshot: Snapshot) => { setData(snapshot); setError(null); })
-      .catch((err) => setError(err instanceof Error ? err.message : "Unable to read AUTOGROUP status")),
-  []);
+      .catch((err) => setError(err instanceof Error ? err.message : "Unable to read AUTOGROUP status"));
+  }, []);
 
   const loadRevenue = useCallback((dashToken: string) => {
     if (!dashToken) { setRevenue(null); return Promise.resolve(); }
@@ -137,7 +145,7 @@ export default function AutogroupPage() {
       try { saved = window.localStorage.getItem(TOKEN_KEY) ?? ""; } catch { /* storage blocked: token must be re-entered */ }
       setToken(saved);
       setReady(true);
-      refresh();
+      refresh(saved);
       loadRevenue(saved);
       loadOps(saved);
     }, 0);
@@ -147,6 +155,7 @@ export default function AutogroupPage() {
   const saveToken = (value: string) => {
     setToken(value);
     try { window.localStorage.setItem(TOKEN_KEY, value); } catch { /* storage blocked: token will not persist */ }
+    refresh(value);
     loadRevenue(value);
     loadOps(value);
   };
@@ -176,7 +185,7 @@ export default function AutogroupPage() {
   const intervalMs = (data?.monitoring.intervalSeconds ?? 60) * 1000;
   useEffect(() => {
     if (paused) return;
-    const timer = setInterval(() => { refresh(); loadRevenue(token); loadOps(token); }, intervalMs);
+    const timer = setInterval(() => { refresh(token); loadRevenue(token); loadOps(token); }, intervalMs);
     return () => clearInterval(timer);
   }, [paused, refresh, intervalMs, loadRevenue, loadOps, token]);
 

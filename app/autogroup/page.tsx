@@ -46,7 +46,7 @@ function loadMoney(): Money {
 }
 
 type Bot = NonNullable<ReturnType<typeof parseBotSummary>>;
-type Revenue = { connected: boolean; reason?: string; kits?: number; deposits?: number; chargeCount?: number; grossCents?: number; truncated?: boolean; since?: string };
+type Revenue = { connected: boolean; reason?: string; kits?: number; chargeCount?: number; grossCents?: number; truncated?: boolean; since?: string };
 type Ops = {
   reason?: string;
   github?: { connected: boolean; reason?: string; pulls?: { repo: string; number: number; title: string; draft: boolean; url?: string; ci: string }[] };

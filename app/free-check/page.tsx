@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { paymentLinks } from "@/lib/payment-links";
 
 const questions = [
@@ -36,7 +37,7 @@ export default function FreeRevenueCheckPage() {
 
   return (
     <main className="site-shell" style={{ maxWidth: 900, paddingTop: 48, paddingBottom: 80 }}>
-      <a className="text-link" href="/">← Elevated AI home</a>
+      <Link className="text-link" href="/">← Elevated AI home</Link>
       <p className="section-kicker" style={{ marginTop: 40 }}>Free · no signup · private self-check</p>
       <h1 style={{ maxWidth: 800 }}>Find the leak between lead and cash.</h1>
       <p className="hero-lede">Answer six questions for a practical snapshot of your lead-to-cash process. Answers stay in this page and are not submitted or saved to a server.</p>
@@ -101,7 +102,7 @@ export default function FreeRevenueCheckPage() {
       )}
       <footer className="site-footer" style={{ marginTop: 64 }}>
         <p>Elevated AI · Free self-check · No lead capture or analytics on this page.</p>
-        <a href="/">Return home</a>
+        <Link href="/">Return home</Link>
       </footer>
     </main>
   );

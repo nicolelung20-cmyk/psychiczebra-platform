@@ -2,6 +2,8 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
+const SUPPORT_EMAIL = "healthybird811@agentmail.to";
+
 export default async function DeliveryPage({
   searchParams,
 }: {
@@ -16,7 +18,7 @@ export default async function DeliveryPage({
       <h1>{validSession ? "Your Workflow Brief Kit" : "Find your secure delivery link"}</h1>
       <p className="hero-lede">
         {validSession
-          ? "Download is unlocked only after Stripe confirms a completed, paid purchase of the Workflow Brief Kit. The download request verifies your order directly with the matching live or sandbox Stripe account."
+          ? "The download is released only after Stripe confirms a completed, paid Workflow Brief Kit purchase."
           : "Open this page from the post-checkout confirmation link. If you completed checkout, use the same browser session or the link in your confirmation."}
       </p>
       {validSession ? (
@@ -33,7 +35,9 @@ export default async function DeliveryPage({
         </div>
       )}
       <p style={{ color: "var(--ash)", fontSize: 13, marginTop: 28 }}>
-        Never send card numbers by email. If you were charged but delivery is blocked, contact support with the Stripe receipt ID; do not share full payment details.
+        If payment is confirmed but delivery is blocked, email{" "}
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with your Stripe receipt ID.
+        Never send full card numbers or security codes.
       </p>
       <Link className="text-link" href="/" style={{ display: "inline-block", marginTop: 24 }}>← Return to Elevat AI</Link>
     </main>

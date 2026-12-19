@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const LEGAL_LAST_UPDATED = "December 18, 2026";
@@ -7,10 +8,10 @@ export function LegalPage({ title, children }: Readonly<{ title: string; childre
   return (
     <main className="site-shell legal-page">
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Elevat AI home">
+        <Link className="brand" href="/" aria-label="Elevat AI home">
           <span className="brand-mark">E</span>
           <span><strong>ELEVAT AI</strong><small>Elevated Associates LLC</small></span>
-        </a>
+        </Link>
       </header>
       <article className="legal-body">
         <h1>{title}</h1>

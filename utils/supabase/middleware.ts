@@ -3,6 +3,8 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const PROTECTED_PREFIXES = [
   "/hermes",
+  "/autogroup",
+  "/api/autogroup",
   "/command-center",
   "/opensea",
   "/api/command-center",
@@ -35,7 +37,10 @@ export async function updateSession(request: NextRequest) {
   const settings = getSupabaseSettings();
 
   if (!settings) {
-    return isProtectedPath(request.nextUrl.pathname) ? getLoginRedirect(request) : response;
+    if (!isProtectedPath(request.nextUrl.pathname)) return response;
+    return request.nextUrl.pathname.startsWith("/api/")
+      ? NextResponse.json({ error: "Authentication service unavailable" }, { status: 503, headers: { "Cache-Control": "private, no-store" } })
+      : getLoginRedirect(request);
   }
 
   const supabase = createServerClient(settings.url, settings.publishableKey, {
@@ -55,7 +60,9 @@ export async function updateSession(request: NextRequest) {
   // getClaims verifies the JWT signature before using claims for route protection.
   const { data, error } = await supabase.auth.getClaims();
   if (isProtectedPath(request.nextUrl.pathname) && (error || !data?.claims)) {
-    return getLoginRedirect(request);
+    return request.nextUrl.pathname.startsWith("/api/")
+      ? NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } })
+      : getLoginRedirect(request);
   }
 
   return response;

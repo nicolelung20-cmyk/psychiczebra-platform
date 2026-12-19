@@ -56,3 +56,21 @@ test("the downloadable kit and source workbook describe the same self-serve deli
     assert.doesNotMatch(content, /discovery call|workshop/i);
   }
 });
+
+test("internal command-center and OpenSea routes are owner-session protected", async () => {
+  const middleware = await read("../utils/supabase/middleware.ts");
+  for (const route of ["/hermes", "/command-center", "/opensea", "/api/command-center", "/api/opensea"]) {
+    assert.ok(middleware.includes(route), `missing protected route: ${route}`);
+  }
+});
+
+test("AUTOGROUP account snapshot requires the dashboard token", async () => {
+  const [route, page] = await Promise.all([
+    read("../app/api/autogroup/status/route.ts"),
+    read("../app/autogroup/page.tsx"),
+  ]);
+  assert.match(route, /AUTOGROUP_DASH_TOKEN/);
+  assert.match(route, /x-dash-token/);
+  assert.match(route, /Invalid dashboard token/);
+  assert.match(page, /x-dash-token/);
+});

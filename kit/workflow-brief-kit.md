@@ -179,6 +179,6 @@ If several boxes remain unchecked, fix those gaps before adding automation.
 
 ## What this kit does not include
 
-This is a self-guided digital workbook. It does not include a live consultation, discovery call, workshop, custom audit, software, integrations, or implementation. For download or purchase support only, contact Elevat AI at healthybird811@agentmail.to. No business result is guaranteed.
+This is a self-guided digital workbook. It does not include consulting, custom audit, software, integrations, or implementation. No call or meeting is included or required. For download or purchase support only, contact Elevat AI at healthybird811@agentmail.to. No business result is guaranteed.
 
 *Elevated Associates LLC · Elevat AI · Workflow Brief Kit v1.1*

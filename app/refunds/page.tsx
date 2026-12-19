@@ -1,43 +1,45 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Refund Policy | EAI — Elevated AI" };
+export const metadata: Metadata = {
+  title: "Refund Policy | Elevat AI",
+  description: "Refund and digital-delivery policy for the Elevat AI Workflow Brief Kit.",
+};
 
 export default function RefundsPage() {
   return (
     <LegalPage title="Refund Policy">
       <h2>Digital products</h2>
       <p>
-        Downloadable products (such as template kits) are delivered immediately and are final
-        sale: we do not offer refunds once a digital product has been delivered. If a file is
-        missing, corrupted, or not what the product page described, contact us and we will send
-        a working copy.
+        The Workflow Brief Kit is a downloadable digital product. Once the download has
+        been made available, purchases are generally final and non-refundable, except where
+        a refund is required by applicable law or approved by Elevated Associates LLC.
       </p>
 
-      <h2>Subscriptions</h2>
+      <h2>Delivery problems</h2>
       <p>
-        You can cancel a subscription at any time. It stays active until the end of the period
-        you already paid for, and you will not be charged again. We do not give refunds or
-        partial credits for unused time.
+        If your payment is confirmed but the download link does not work, the file is
+        missing, or the delivered file is corrupted, email support with your Stripe receipt
+        ID. We will investigate and, where appropriate, restore access or provide a working
+        copy. Do not send full card numbers or security codes.
       </p>
 
-      <h2>Consulting engagements</h2>
+      <h2>Duplicate or incorrect charges</h2>
       <p>
-        Fixed-scope engagements are refunded according to the payment and cancellation terms in
-        their written agreement or statement of work. If you cancel before work begins, we refund
-        the full amount paid.
+        If you believe you were charged more than once or charged the wrong amount, contact
+        support with the relevant receipt details so we can investigate the processor record.
       </p>
 
-      <h2>Where the law requires otherwise</h2>
+      <h2>How approved refunds are processed</h2>
       <p>
-        Nothing in this policy limits any refund right you have under the consumer protection
-        laws that apply to you.
+        Approved refunds are returned through Stripe to the original payment method.
+        Posting times depend on the payment provider and your financial institution.
       </p>
 
-      <h2>How refunds are paid</h2>
+      <h2>Legal rights</h2>
       <p>
-        Approved refunds go back to the original payment method through Stripe and usually
-        appear within 5&ndash;10 business days, depending on your bank.
+        Nothing in this policy limits any refund or cancellation right that cannot legally
+        be waived under the laws that apply to your purchase.
       </p>
     </LegalPage>
   );

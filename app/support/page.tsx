@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Support | Elevat AI",
@@ -11,10 +12,10 @@ export default function SupportPage() {
   return (
     <main className="site-shell legal-page">
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Elevat AI home">
+        <Link className="brand" href="/" aria-label="Elevat AI home">
           <span className="brand-mark">E</span>
           <span><strong>ELEVAT AI</strong><small>Elevated Associates LLC</small></span>
-        </a>
+        </Link>
       </header>
       <article className="legal-body">
         <p className="section-kicker">Asynchronous support</p>
@@ -33,7 +34,7 @@ export default function SupportPage() {
           security codes, passwords, or private customer records. Support is handled
           asynchronously; no call is required.
         </p>
-        <p><a href="/">← Return to Elevat AI</a></p>
+        <p><Link href="/">← Return to Elevat AI</Link></p>
       </article>
     </main>
   );

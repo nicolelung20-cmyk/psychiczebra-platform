@@ -1,71 +1,91 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Terms of Service | EAI — Elevated AI" };
+export const metadata: Metadata = {
+  title: "Terms of Service | Elevat AI",
+  description: "Terms for the Elevat AI website and Workflow Brief Kit.",
+};
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
       <p>
-        These terms govern your use of this website and any products or services you buy from
-        Elevated Associates LLC (&ldquo;Elevated AI&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;). By using the site or
-        buying from us, you agree to them.
+        These terms govern your use of the Elevat AI website and digital products provided
+        by Elevated Associates LLC ("Elevat AI", "we", "us"). By using the site or purchasing
+        a product, you agree to these terms.
       </p>
 
-      <h2>Services and engagements</h2>
+      <h2>The Workflow Brief Kit</h2>
       <p>
-        Consulting engagements (such as the Executive AI Readiness Sprint, Priority Workflow Pilot,
-        and Executive AI Implementation) are delivered under a separate written agreement or
-        statement of work. If that agreement conflicts with these terms, the agreement controls.
-        Package descriptions on this site are summaries, not guarantees of specific business
-        results.
+        The Workflow Brief Kit is a self-guided digital workbook intended to help you choose
+        and scope one business workflow and define a small, measurable test. It is not
+        software, an implementation service, consulting engagement, or a promise that an
+        automation will be built for you. No call or meeting is included or required.
       </p>
 
-      <h2>Accounts</h2>
+      <h2>Payments and delivery</h2>
       <p>
-        Some features require signing in with an emailed link. You are responsible for activity
-        under your account and for keeping access to your email secure. We may suspend accounts
-        that abuse the service, attempt to bypass usage limits, or break the law.
+        The Workflow Brief Kit is offered as a one-time purchase at the price displayed
+        before checkout. The current listed price is $47 USD. Checkout is processed by
+        Stripe. This product does not enroll you in a subscription or recurring payment.
+        Digital delivery is made available after the payment processor confirms the order.
       </p>
 
-      <h2>AI-generated output</h2>
+      <h2>Permitted use</h2>
       <p>
-        Features that use AI models produce drafts that can be inaccurate or incomplete. Review
-        output before relying on it, and do not submit passwords, payment card data, or sensitive
-        personal information to AI features.
+        After purchase, you may use the kit for your own internal business planning. You may
+        not resell, sublicense, publish, or redistribute the kit or its contents as a
+        standalone product without written permission from Elevated Associates LLC.
       </p>
 
-      <h2>Payments</h2>
+      <h2>Not professional advice</h2>
       <p>
-        Payments are processed by Stripe. Prices are shown before checkout. Subscriptions renew
-        automatically until cancelled, and you can cancel at any time to stop future charges.
-        Refunds follow our <a href="/refunds">Refund Policy</a>.
+        The kit provides general educational and planning material. It is not legal,
+        financial, tax, security, privacy, HR, or regulatory advice. You are responsible
+        for reviewing your organization's policies and for decisions made using the
+        material.
+      </p>
+
+      <h2>No guaranteed results</h2>
+      <p>
+        We do not guarantee revenue, savings, conversion improvements, time savings,
+        accuracy, adoption, or any particular business outcome. Examples and targets in the
+        kit are illustrative or hypotheses unless clearly identified as measured facts.
+      </p>
+
+      <h2>Availability and changes</h2>
+      <p>
+        We may update the website or product to correct errors, improve clarity, or reflect
+        changes in the service. The product description and price shown at checkout control
+        the purchase presented to you.
+      </p>
+
+      <h2>Refunds</h2>
+      <p>
+        Digital product refunds and delivery remedies are described in our{" "}
+        <a href="/refunds">Refund Policy</a>. Nothing in these terms limits rights that
+        cannot legally be waived.
       </p>
 
       <h2>Intellectual property</h2>
       <p>
-        The site, its content, and our templates remain our property. Deliverables created for you
-        under an engagement are owned as set out in that engagement&rsquo;s agreement.
+        The website, kit, templates, and related materials are owned by Elevated Associates
+        LLC or its licensors and are protected by applicable intellectual-property laws.
+        The limited internal-use permission above does not transfer ownership.
       </p>
 
-      <h2>Disclaimers and limitation of liability</h2>
+      <h2>Disclaimer and liability</h2>
       <p>
-        The site and any free features are provided &ldquo;as is&rdquo; without warranties of any kind. To the
-        extent the law allows, our total liability for any claim relating to the site or a
-        purchase is limited to the amount you paid us for it in the 12 months before the claim,
-        and we are not liable for indirect or consequential losses.
-      </p>
-
-      <h2>Changes</h2>
-      <p>
-        We may update these terms. The date at the top shows the latest version; continued use
-        after a change means you accept it.
+        The website and kit are provided on an "as available" basis. To the extent permitted
+        by law, we disclaim implied warranties and are not liable for indirect or
+        consequential losses arising from use of the website or kit. Nothing in these terms
+        excludes liability that cannot legally be excluded.
       </p>
 
       <h2>Governing law</h2>
       <p>
-        These terms are governed by the laws of the state in which Elevated Associates LLC is
-        organized, without regard to conflict-of-law rules.
+        These terms are governed by the law applicable to Elevated Associates LLC and the
+        transaction, without limiting any mandatory consumer protections that apply to you.
       </p>
     </LegalPage>
   );

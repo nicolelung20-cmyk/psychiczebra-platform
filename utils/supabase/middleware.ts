@@ -59,9 +59,23 @@ export async function updateSession(request: NextRequest) {
 
   // getClaims verifies the JWT signature before using claims for route protection.
   const { data, error } = await supabase.auth.getClaims();
-  if (isProtectedPath(request.nextUrl.pathname) && (error || !data?.claims)) {
-    return request.nextUrl.pathname.startsWith("/api/")
-      ? NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "private, no-store" } })
+  const protectedPath = isProtectedPath(request.nextUrl.pathname);
+  const apiPath = request.nextUrl.pathname.startsWith("/api/");
+  const ownerEmail = process.env.ELEVAT_OWNER_EMAIL?.trim().toLowerCase();
+  const claimEmail = typeof data?.claims?.email === "string" ? data.claims.email.trim().toLowerCase() : "";
+
+  if (protectedPath && (!ownerEmail || error || !data?.claims)) {
+    return apiPath
+      ? NextResponse.json(
+          { error: ownerEmail ? "Unauthorized" : "Owner access is not configured" },
+          { status: ownerEmail ? 401 : 503, headers: { "Cache-Control": "private, no-store" } },
+        )
+      : getLoginRedirect(request);
+  }
+
+  if (protectedPath && claimEmail !== ownerEmail) {
+    return apiPath
+      ? NextResponse.json({ error: "Forbidden" }, { status: 403, headers: { "Cache-Control": "private, no-store" } })
       : getLoginRedirect(request);
   }
 

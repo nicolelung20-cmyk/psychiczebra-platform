@@ -10,7 +10,7 @@ The public storefront is intentionally self-serve:
 - **Workflow Brief Kit:** one-time $47 digital workbook. It helps a business owner choose, scope, and test one workflow. No call, subscription, software, or implementation is included.
 - **Support:** asynchronous email at healthybird811@agentmail.to.
 
-The private owner command-center code remains separate from the public kit. Do not advertise it as a live customer-facing feature until its authentication, worker gateway, and public-domain routing have been verified.
+The private owner command-center code remains separate from the public kit. Owner pages and sensitive APIs use Supabase JWT-verified sessions; the AUTOGROUP dashboard no longer stores a shared access token in browser storage. Do not advertise the workspace as a live customer-facing feature until its authentication, worker gateway, and public-domain routing have been verified. Read-only Stripe, GitHub, and Linear dashboard feeds remain unavailable until their dedicated restricted credentials are configured.
 
 ## Local development
 

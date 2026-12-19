@@ -43,3 +43,16 @@ test("delivery support points buyers to the verified support inbox", async () =>
   assert.match(page, /Stripe receipt/i);
   assert.match(page, /payment/i);
 });
+
+test("the downloadable kit and source workbook describe the same self-serve deliverable", async () => {
+  const [download, source] = await Promise.all([
+    read("../lib/workflow-brief-kit.ts"),
+    read("../kit/workflow-brief-kit.md"),
+  ]);
+  for (const content of [download, source]) {
+    assert.match(content, /one-page Workflow Brief/i);
+    assert.match(content, /human review/i);
+    assert.match(content, /no call/i);
+    assert.doesNotMatch(content, /discovery call|workshop/i);
+  }
+});

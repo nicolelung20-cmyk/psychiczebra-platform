@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { paymentLinks } from "@/lib/payment-links";
 
 const supportHref = "mailto:healthybird811@agentmail.to?subject=Elevat%20AI%20support";
@@ -11,7 +12,7 @@ export default function Home() {
           <span><strong>ELEVAT AI</strong><small>Elevated Associates LLC</small></span>
         </a>
         <nav className="footer-links" aria-label="Main navigation">
-          <a href="/free-check">Free check</a>
+          <Link href="/free-check">Free check</Link>
           <a href="#kit">The kit</a>
           <a href={supportHref}>Support</a>
         </nav>
@@ -27,7 +28,7 @@ export default function Home() {
             self-guided Workflow Brief Kit if you want the complete workbook.
           </p>
           <div className="hero-actions">
-            <a className="button button-primary" href="/free-check">Take the free Revenue Leak Check →</a>
+            <Link className="button button-primary" href="/free-check">Take the free Revenue Leak Check →</Link>
             <a className="text-link" href="#kit">See the $47 Workflow Brief Kit</a>
           </div>
         </div>
@@ -71,7 +72,7 @@ export default function Home() {
             <a className="button button-primary" href={paymentLinks.workflowBriefKit} target="_blank" rel="noreferrer">
               Get the kit · $47 one-time ↗
             </a>
-            <a className="text-link" href="/refunds">Refund policy</a>
+            <Link className="text-link" href="/refunds">Refund policy</Link>
           </div>
           <p style={{ color: "var(--ash)", fontSize: 12, marginTop: 18 }}>
             Stripe-hosted checkout. Secure digital delivery is available after payment is verified.
@@ -101,7 +102,7 @@ export default function Home() {
             <li>No customer list or sensitive information needed.</li>
             <li>Results are a self-assessment, not a revenue forecast.</li>
           </ul>
-          <a className="button button-primary" href="/free-check">Run the free check →</a>
+          <Link className="button button-primary" href="/free-check">Run the free check →</Link>
         </div>
       </section>
 
@@ -130,7 +131,7 @@ export default function Home() {
         </a>
         <p>Self-guided workflow tools. No guaranteed business results.</p>
         <nav className="footer-links" aria-label="Legal and support">
-          <a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a><a href="/support">Support</a>
+          <Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><Link href="/refunds">Refunds</Link><Link href="/support">Support</Link>
         </nav>
       </footer>
     </main>

@@ -125,3 +125,14 @@ test("live delivery is unlocked only by the signed Stripe webhook ledger, not a 
   assert.doesNotMatch(delivery, /api\\.stripe\\.com|resolveWorkflowKitDeliveryConfig/);
   assert.match(webhook, /shouldUpdateWorkflowKitLedger/);
 });
+
+
+test("the standalone support page uses the verified inbox and the public footer links to it", async () => {
+  const [support, home] = await Promise.all([
+    read("../app/support/page.tsx"),
+    read("../app/page.tsx"),
+  ]);
+  assert.match(support, /healthybird811@agentmail\\.to/);
+  assert.match(support, /asynchronously/i);
+  assert.match(home, /href="\\/support"/);
+});

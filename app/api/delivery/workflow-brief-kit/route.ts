@@ -55,17 +55,27 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    const details = error instanceof Error
-      ? {
-          name: error.name,
-          message: error.message
-            .replace(/sb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, "[redacted]")
-            .replace(/eyJ[A-Za-z0-9._-]+/g, "[redacted]")
-            .slice(0, 200),
-          code: "code" in error ? String(error.code ?? "") : "",
-          status: "status" in error ? String(error.status ?? "") : "",
-        }
-      : { name: "UnknownError" };
+    const candidate = typeof error === "object" && error !== null
+      ? error as Record<string, unknown>
+      : {};
+    const rawMessage = error instanceof Error
+      ? error.message
+      : typeof candidate.message === "string"
+        ? candidate.message
+        : String(error);
+    const details = {
+      name: error instanceof Error
+        ? error.name
+        : typeof candidate.name === "string" ? candidate.name : "UnknownError",
+      message: rawMessage
+        .replace(/sb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, "[redacted]")
+        .replace(/eyJ[A-Za-z0-9._-]+/g, "[redacted]")
+        .slice(0, 200),
+      code: typeof candidate.code === "string" ? candidate.code : "",
+      status: typeof candidate.status === "number" || typeof candidate.status === "string" ? String(candidate.status) : "",
+      details: typeof candidate.details === "string" ? candidate.details.slice(0, 200) : "",
+      hint: typeof candidate.hint === "string" ? candidate.hint.slice(0, 200) : "",
+    };
     console.error("[workflow-brief-kit-delivery] failed", { stage, ...details });
     return fail("Secure delivery is temporarily unavailable. Please retry or contact support with your Stripe receipt.", 503);
   }

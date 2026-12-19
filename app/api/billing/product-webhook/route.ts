@@ -1,9 +1,9 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
   isValidWorkflowKitWebhookSession,
   shouldUpdateWorkflowKitLedger,
+  verifyStripeSignature,
 } from "@/lib/workflow-brief-kit-integrity.mjs";
 
 export const runtime = "nodejs";
@@ -18,19 +18,6 @@ const WEBHOOK_CONFIG = {
   productId: "prod_VHEKO9lALM6JKQ",
   priceId: "price_1UGfrm0t6SDBlU8genTsVpTP",
 };
-
-function isValidSignature(signature: string | null, body: string, secret: string) {
-  if (!signature) return false;
-  const parts = Object.fromEntries(signature.split(",").map((part) => {
-    const [key, value] = part.split("=");
-    return [key, value];
-  }));
-  const timestamp = parts.t;
-  const received = parts.v1;
-  if (!timestamp || !received || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
-  return received.length === expected.length && timingSafeEqual(Buffer.from(received), Buffer.from(expected));
-}
 
 type CheckoutSession = {
   id?: string;
@@ -52,7 +39,7 @@ type StripeEvent = { id?: string; type?: string; data?: { object?: CheckoutSessi
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_PRODUCT_WEBHOOK_SECRET;
   const body = await request.text();
-  if (!secret || !isValidSignature(request.headers.get("stripe-signature"), body, secret)) {
+  if (!secret || !verifyStripeSignature(request.headers.get("stripe-signature"), body, secret)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
   }
 

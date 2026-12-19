@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const LEGAL_LAST_UPDATED = "December 18, 2026";
+export const LEGAL_LAST_UPDATED = "December 19, 2026";
 export const SUPPORT_EMAIL = "healthybird811@agentmail.to";
 
 export function LegalPage({ title, children }: Readonly<{ title: string; children: ReactNode }>) {

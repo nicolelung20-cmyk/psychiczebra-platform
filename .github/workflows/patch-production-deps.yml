@@ -25,7 +25,7 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Apply compatible security updates
+      - name: Apply audited compatible security updates
         run: npm audit fix
       - name: Require clean production dependency audit
         run: npm audit --omit=dev --audit-level=high

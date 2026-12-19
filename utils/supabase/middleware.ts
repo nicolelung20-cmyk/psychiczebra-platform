@@ -1,8 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
+const PROTECTED_PREFIXES = [
+  "/hermes",
+  "/command-center",
+  "/opensea",
+  "/api/command-center",
+  "/api/opensea",
+] as const;
+
 function isProtectedPath(pathname: string) {
-  return pathname === "/hermes" || pathname.startsWith("/hermes/");
+  return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 function getLoginRedirect(request: NextRequest) {

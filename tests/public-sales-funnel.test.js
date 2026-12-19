@@ -136,5 +136,5 @@ test("the standalone support page uses the verified inbox and the public footer 
   ]);
   assert.match(support, /healthybird811@agentmail\\.to/);
   assert.match(support, /asynchronously/i);
-  assert.match(home, /href="\\/support"/);
+  assert.ok(home.includes('href="/support"'));
 });

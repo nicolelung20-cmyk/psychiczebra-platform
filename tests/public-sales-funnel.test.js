@@ -78,3 +78,11 @@ test("AUTOGROUP financial endpoints do not rely on browser-stored shared secrets
   assert.match(page, /removeItem\("autogroup_dash_token"\)/);
   assert.match(page, /Read-only Stripe reporting is not configured/);
 });
+
+test("no unused public consultation write endpoint remains", async () => {
+  const { access } = await import("node:fs/promises");
+  await assert.rejects(access(new URL("../app/api/consultations/route.ts", import.meta.url)));
+  await assert.rejects(access(new URL("../components/consultation-form.tsx", import.meta.url)));
+  const home = await read("../app/page.tsx");
+  assert.doesNotMatch(home, /ConsultationForm|api\/consultations/);
+});

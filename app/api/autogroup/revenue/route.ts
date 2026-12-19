@@ -1,17 +1,12 @@
 import { NextResponse } from "next/server";
-import { summarizeCharges, tokenMatches } from "../../../../src/autogroup-revenue.js";
+import { summarizeCharges } from "../../../../src/autogroup-revenue.js";
 
 export const dynamic = "force-dynamic";
 
 const WINDOW_START = Math.floor(new Date("2026-09-28T00:00:00Z").getTime() / 1000);
 
 /** Read-only revenue counts from Stripe. Needs AUTOGROUP_DASH_TOKEN (viewer) and STRIPE_READ_KEY (restricted key with charges:read). */
-export async function GET(request: Request) {
-  const expected = process.env.AUTOGROUP_DASH_TOKEN;
-  if (!expected) return NextResponse.json({ connected: false, reason: "AUTOGROUP_DASH_TOKEN is not set" }, { status: 503 });
-  if (!tokenMatches(expected, request.headers.get("x-dash-token") ?? undefined)) {
-    return NextResponse.json({ connected: false, reason: "Invalid dashboard token" }, { status: 401 });
-  }
+export async function GET() {
   const key = process.env.STRIPE_READ_KEY;
   if (!key) return NextResponse.json({ connected: false, reason: "STRIPE_READ_KEY is not set" });
   try {

@@ -76,7 +76,7 @@ export default function Home() {
           </div>
           <p style={{ color: "var(--ash)", fontSize: 12, marginTop: 18 }}>
             Stripe-hosted checkout. Secure digital delivery is available after payment is verified.
-            No subscription, discovery call, or implementation service is included.
+            No subscription, scheduled consultation, or implementation service is included.
           </p>
         </div>
         <ol className="process-list">

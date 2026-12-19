@@ -62,7 +62,8 @@ test("internal command-center, OpenSea, and AUTOGROUP routes require a verified 
   for (const route of ["/hermes", "/autogroup", "/api/autogroup", "/command-center", "/opensea", "/api/command-center", "/api/opensea"]) {
     assert.ok(middleware.includes(route), `missing protected route: ${route}`);
   }
-  assert.match(middleware, /NextResponse\.json\(\{ error: "Unauthorized" \}/);
+  assert.match(middleware, /ownerEmail \? "Unauthorized" : "Owner access is not configured"/);
+  assert.match(middleware, /claimEmail !== ownerEmail/);
   assert.match(middleware, /ELEVAT_OWNER_EMAIL/);
   assert.match(middleware, /claimEmail !== ownerEmail/);
 });

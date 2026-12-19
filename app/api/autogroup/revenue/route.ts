@@ -1,29 +1,54 @@
 import { NextResponse } from "next/server";
-import { summarizeCharges } from "../../../../src/autogroup-revenue.js";
+import { createServiceClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const WINDOW_START = Math.floor(new Date("2026-09-28T00:00:00Z").getTime() / 1000);
+const WINDOW_START = "2026-09-28T00:00:00.000Z";
+const PRODUCT_NAME = "Elevat Workflow Brief Kit";
 
-/** Read-only revenue counts from Stripe. Protected by the verified Supabase owner session; requires a restricted STRIPE_READ_KEY with charges:read. */
+/**
+ * Reads only Stripe-confirmed purchases already recorded by the signed webhook
+ * or verified delivery route. The endpoint is protected by the Supabase owner
+ * session in proxy.ts; the service-role key never leaves the server.
+ */
 export async function GET() {
-  const key = process.env.STRIPE_READ_KEY;
-  if (!key) return NextResponse.json({ connected: false, reason: "STRIPE_READ_KEY is not set" });
   try {
-    const response = await fetch(`https://api.stripe.com/v1/charges?limit=100&created[gte]=${WINDOW_START}`, {
-      headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
-    });
-    if (!response.ok) return NextResponse.json({ connected: false, reason: `Stripe returned ${response.status}` });
-    const body = (await response.json()) as { data?: unknown[]; has_more?: boolean };
+    const supabase = createServiceClient();
+    const { data, error, count } = await supabase
+      .from("revenue_transactions")
+      .select("product, amount_cents, currency, status, created_at", { count: "exact" })
+      .eq("product", PRODUCT_NAME)
+      .in("status", ["paid", "delivered"])
+      .gte("created_at", WINDOW_START)
+      .order("created_at", { ascending: false })
+      .limit(1000);
+
+    if (error) {
+      return NextResponse.json(
+        { connected: false, reason: "Verified payment ledger is unavailable" },
+        { status: 503, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
+    const rows = data ?? [];
+    const grossCents = rows.reduce((sum, row) => sum + (Number(row.amount_cents) || 0), 0);
     return NextResponse.json({
       connected: true,
-      ...summarizeCharges(body.data ?? []),
-      truncated: body.has_more === true,
-      since: new Date(WINDOW_START * 1000).toISOString().slice(0, 10),
+      kits: rows.length,
+      chargeCount: rows.length,
+      grossCents,
+      truncated: (count ?? rows.length) > rows.length,
+      since: WINDOW_START.slice(0, 10),
       generatedAt: new Date().toISOString(),
+      basis: "server-only Stripe-confirmed payment ledger",
+      grossBeforeFeesAndRefunds: true,
+    }, {
+      headers: { "Cache-Control": "private, no-store, max-age=0" },
     });
   } catch {
-    return NextResponse.json({ connected: false, reason: "Could not reach Stripe" });
+    return NextResponse.json(
+      { connected: false, reason: "Verified payment ledger is unavailable" },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
 }

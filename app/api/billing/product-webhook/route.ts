@@ -1,7 +1,9 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
-  isValidWorkflowKitWebhookSession,
+  isVerifiedWorkflowKitPurchase,
+  resolveWorkflowKitDeliveryConfig,
   shouldUpdateWorkflowKitLedger,
   verifyStripeSignature,
 } from "@/lib/workflow-brief-kit-integrity.mjs";
@@ -9,37 +11,59 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const WEBHOOK_CONFIG = {
-  livemode: true,
-  paymentLinkIds: [
-    "plink_1UGfrw0t6SDBlU8gNn6N5MwR",
-    "plink_1Uefex0t6SDBlU8gcLYeDNFb",
-  ],
-  productId: "prod_VHEKO9lALM6JKQ",
-  priceId: "price_1UGfrm0t6SDBlU8genTsVpTP",
-};
-
-type CheckoutSession = {
+type StripeEvent = {
   id?: string;
+  type?: string;
   livemode?: boolean;
-  status?: string;
-  payment_status?: string;
-  mode?: string;
-  payment_link?: string | null;
-  payment_intent?: string | { id?: string } | null;
-  amount_total?: number | null;
-  currency?: string | null;
-  metadata?: Record<string, string>;
-  customer_details?: { email?: string | null } | null;
-  customer_email?: string | null;
+  data?: { object?: { id?: string } };
 };
 
-type StripeEvent = { id?: string; type?: string; data?: { object?: CheckoutSession } };
+function bearerMatches(request: Request, expected: string | undefined): boolean {
+  const supplied = request.headers.get("authorization") ?? "";
+  if (!expected || !supplied.startsWith("Bearer ")) return false;
+  const candidate = Buffer.from(supplied.slice(7));
+  const target = Buffer.from(expected);
+  return candidate.length === target.length && timingSafeEqual(candidate, target);
+}
+
+// ANNE polls this existing route over HTTPS. It receives only paid ledger
+// identifiers; recipient data and delivery actions are intentionally excluded.
+export async function GET(request: Request) {
+  if (!bearerMatches(request, process.env.ANNE_FULFILLMENT_POLL_TOKEN)) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+  try {
+    const supabase = createServiceClient();
+    const { data, error } = await supabase
+      .from("revenue_transactions")
+      .select("stripe_session_id, product, amount_cents, currency, status, updated_at")
+      .eq("product", "Elevat Workflow Brief Kit")
+      .in("status", ["paid", "delivered"])
+      .eq("amount_cents", 4700)
+      .eq("currency", "usd")
+      .not("stripe_session_id", "is", null)
+      .order("created_at", { ascending: true })
+      .limit(50);
+    if (error) throw error;
+    return NextResponse.json({
+      orders: (data ?? []).map((row) => ({
+        stripe_session_id: row.stripe_session_id,
+        product: row.product,
+        amount_cents: row.amount_cents,
+        currency: row.currency,
+        payment_status: "paid",
+        ledger_status: row.status,
+      })),
+    }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
+  } catch {
+    return NextResponse.json({ error: "Could not read the paid order queue." }, { status: 503 });
+  }
+}
 
 export async function POST(request: Request) {
-  const secret = process.env.STRIPE_PRODUCT_WEBHOOK_SECRET;
+  const webhookSecret = process.env.STRIPE_PRODUCT_WEBHOOK_SECRET;
   const body = await request.text();
-  if (!secret || !verifyStripeSignature(request.headers.get("stripe-signature"), body, secret)) {
+  if (!webhookSecret || !verifyStripeSignature(request.headers.get("stripe-signature"), body, webhookSecret)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
   }
 
@@ -54,24 +78,47 @@ export async function POST(request: Request) {
   if (!["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type)) {
     return NextResponse.json({ received: true, ignored: true });
   }
+  if (event.livemode !== true) return NextResponse.json({ received: true, ignored: true });
 
-  const session = event.data?.object;
-  if (!session?.id) return NextResponse.json({ error: "Missing Checkout Session." }, { status: 400 });
-  if (!WEBHOOK_CONFIG.paymentLinkIds.includes(session.payment_link ?? "")) {
-    return NextResponse.json({ received: true, ignored: true });
-  }
-  if (session.payment_status !== "paid") {
-    return NextResponse.json({ received: true, skipped: "payment_not_confirmed" });
-  }
-  if (!isValidWorkflowKitWebhookSession(session, WEBHOOK_CONFIG)) {
-    return NextResponse.json({ error: "Paid session does not match the verified live Workflow Brief Kit product and price." }, { status: 400 });
+  const eventSessionId = event.data?.object?.id;
+  if (!eventSessionId || !eventSessionId.startsWith("cs_live_")) {
+    return NextResponse.json({ error: "Missing live Checkout Session." }, { status: 400 });
   }
 
-  const paymentIntentId = typeof session.payment_intent === "string"
-    ? session.payment_intent
-    : session.payment_intent?.id ?? null;
+  // Never trust the event snapshot alone for fulfillment. Retrieve the session
+  // and its line items directly from Stripe before recording a paid order.
+  let verificationConfig;
+  try {
+    verificationConfig = resolveWorkflowKitDeliveryConfig(eventSessionId);
+  } catch {
+    return NextResponse.json({ error: "Live Stripe verification is not configured." }, { status: 503 });
+  }
+  if (!verificationConfig.livemode) return NextResponse.json({ received: true, ignored: true });
 
   try {
+    const sessionResponse = await fetch(
+      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(eventSessionId)}`,
+      { headers: { Authorization: `Bearer ${verificationConfig.secretKey}` }, cache: "no-store" },
+    );
+    if (!sessionResponse.ok) throw new Error("Stripe session retrieval failed");
+    const session = await sessionResponse.json();
+
+    const itemsResponse = await fetch(
+      `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(eventSessionId)}/line_items?limit=100`,
+      { headers: { Authorization: `Bearer ${verificationConfig.secretKey}` }, cache: "no-store" },
+    );
+    if (!itemsResponse.ok) throw new Error("Stripe line-item retrieval failed");
+    const items = await itemsResponse.json();
+
+    if (session.id !== eventSessionId ||
+        !isVerifiedWorkflowKitPurchase(session, items.data, verificationConfig)) {
+      return NextResponse.json({ error: "Paid session does not match the verified live Workflow Brief Kit product and price." }, { status: 400 });
+    }
+
+    const paymentIntentId = typeof session.payment_intent === "string"
+      ? session.payment_intent
+      : session.payment_intent?.id ?? null;
+
     const supabase = createServiceClient();
     const { data: existing, error: lookupError } = await supabase
       .from("revenue_transactions")
@@ -95,9 +142,15 @@ export async function POST(request: Request) {
       updated_at: new Date().toISOString(),
     }, { onConflict: "stripe_session_id" });
     if (error) throw error;
-    return NextResponse.json({ received: true, payment_confirmed: true, product: "workflow-brief-kit" });
+
+    return NextResponse.json({
+      received: true,
+      payment_confirmed: true,
+      product: "workflow-brief-kit",
+      queue: "available_to_private_anne_poller",
+    });
   } catch {
-    // A 500 asks Stripe to retry; do not acknowledge a payment record that failed.
-    return NextResponse.json({ error: "Could not record confirmed payment." }, { status: 500 });
+    // A 500 asks Stripe to retry. The unique session ledger makes retries safe.
+    return NextResponse.json({ error: "Could not verify and record confirmed payment." }, { status: 500 });
   }
 }

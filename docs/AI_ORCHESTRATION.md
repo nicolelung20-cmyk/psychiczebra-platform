@@ -25,3 +25,28 @@ The active Elevat project currently has production migrations including funnel e
 ## Safety gate
 
 No production database migration or deployment is performed by this branch automatically. A pull request must pass the verification job first; production integration settings remain the final deployment authority.
+
+
+## Bounded execution and concurrency
+
+- `src/agent-execution.js` provides a shared Node execution primitive for
+  independent tasks, with a default four-worker limit and a hard maximum of
+  eight.
+- `createExecutionQueue` bounds concurrent support-draft jobs in the existing
+  server instead of starting an unbounded `queueMicrotask` for every request.
+  Queue depth and active worker count are exposed in the authenticated
+  `/v1/usage` response.
+- `executeIndependent` runs independent batches concurrently and preserves
+  input-order results. One failed task does not cancel siblings.
+- Retries are disabled by default. They require explicit `retrySafe: true`,
+  allow at most three attempts, and only retry known timeout/connection errors.
+  Do not mark external writes as retry-safe without a verified idempotency
+  contract.
+- The Python Vesper control plane follows the same default concurrency and
+  retry-safety policy. Both implementations keep exception messages out of
+  result records.
+
+The queue is an in-process concurrency limiter, not a durable distributed
+worker. The existing Supabase `agent_jobs`/worker path remains the intended
+durable cross-instance job system; do not mistake this queue for proof that
+Supabase dispatch is healthy.

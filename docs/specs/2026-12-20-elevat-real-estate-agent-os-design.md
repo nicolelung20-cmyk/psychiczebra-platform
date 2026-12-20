@@ -180,3 +180,55 @@ The product direction and business model are selected. During Phase 0, inspect t
 ## 12. Review gate
 
 This document defines the proposed product design, not a claim that the software has been implemented. After owner review of this written specification, prepare a concrete implementation plan. Implementation and deployment remain subject to the zero-spend and approval guardrails above.
+
+
+## 13. Legal Attorney Agent — dual-workspace module
+
+The Legal Attorney Agent is included in both the private Elevated Associates LLC operator workspace and the customer-facing Elevat AI product. These are separate deployments/tenancy contexts or strictly isolated workspace modes; they must never share document access, conversation history, retrieval indexes, embeddings, or authorization scope.
+
+### 13.1 Internal company workspace
+
+For the owner and explicitly authorized company users:
+- Organize and summarize company contracts, vendor agreements, operating documents, policies, and real-estate-related documents.
+- Extract parties, dates, renewal/termination terms, payment obligations, notice requirements, indemnities, liability caps, confidentiality, IP ownership, dispute provisions, and unusual or missing clauses.
+- Produce issue lists, negotiation questions, draft revisions, compliance checklists, and deadline reminders.
+- Maintain source-linked findings so every material conclusion can be traced to the underlying document or cited legal source.
+- Keep a matter/document register with status, responsible person, key dates, and audit history.
+
+### 13.2 Customer-facing legal assistant
+
+For authenticated customer workspaces:
+- Explain uploaded contracts and identify clauses that merit attorney review.
+- Generate document intake summaries, transaction checklists, questions for counsel, and draft language for customer review.
+- Support real-estate workflows such as lease and purchase agreement explanations, disclosure checklists, contingency/notice-date extraction, and jurisdiction-aware issue spotting.
+- Research statutes, regulations, and cases only from verifiable sources; show jurisdiction, source links/citations, effective dates where available, and uncertainty.
+- Never represent a generated template as a lawyer-reviewed or jurisdiction-compliant legal instrument.
+
+### 13.3 Safety, professional boundaries, and escalation
+
+- The agent is a legal-information and document-assistance tool, not a law firm, attorney, or substitute for advice from a lawyer licensed in the relevant jurisdiction.
+- Do not claim attorney-client privilege or create an attorney-client relationship.
+- Prominently identify high-impact issues and recommend review by qualified local counsel, especially before signing, waiving rights, serving notices, missing a deadline, filing, or taking action that affects property or legal rights.
+- Extract dates as candidate deadlines, show the source text and assumptions, and require human verification; do not silently calculate or guarantee legal deadlines.
+- Do not autonomously sign, file, serve, send, negotiate, contact counterparties, or submit legal documents. Require explicit owner/customer approval for any external action, and keep those actions disabled unless a separately approved workflow exists.
+- Refuse to invent citations, legal authorities, facts, or jurisdictional rules. If source verification is unavailable, say so.
+- Provide emergency/urgent escalation language for imminent deadlines, eviction, foreclosure, court dates, threats to safety, or other time-critical legal matters.
+
+### 13.4 Confidentiality and tenant isolation
+
+- Internal LLC documents and matter records are owner-private and inaccessible to customer tenants, support users, and other agents by default.
+- Customer legal documents, prompts, outputs, extracted metadata, and search indexes are scoped to that customer's authenticated workspace and cannot be used to answer another customer's query.
+- Enforce isolation in server-side authorization, database policies, object storage, retrieval, logs, caches, and exports—not merely in the interface.
+- Minimize retention and collection; disclose storage and processing practices before upload. Do not use customer legal documents to train shared models.
+- Encrypt data in transit and at rest using existing platform capabilities; do not introduce paid services or new external processors without explicit approval.
+- Log access and material actions without placing full sensitive document contents in general application logs.
+- Do not expose internal company legal matters, customer documents, secrets, or privileged-looking material through analytics or support tooling.
+
+### 13.5 Delivery and release gates
+
+- Treat the Legal Attorney Agent as a separately permissioned module with its own data-access tests and feature entitlements.
+- Phase 0 must map existing auth, tenant boundaries, storage, RLS, logging, and retrieval before implementation.
+- First release should be read-only document analysis, source-linked issue spotting, checklists, and draft preparation; external legal actions are out of scope.
+- Add tests proving internal LLC records are inaccessible to customer accounts and that one customer cannot retrieve another customer's legal records or derived content.
+- Do not launch customer-facing legal functionality until privacy disclosures, jurisdiction handling, source citation behavior, retention controls, and escalation UX are reviewed.
+- No legal services are promised, and no attorney-client relationship is formed by using the product.

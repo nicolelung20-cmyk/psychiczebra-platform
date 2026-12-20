@@ -47,7 +47,7 @@ export default function AnneExecutivePage() {
       cache: "no-store",
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || result.ok === false) throw new Error(result.detail || result.error || "ANNE request failed.");
+    if (!response.ok || result.ok === false) throw new Error(result.detail || result.error || result.message || "ANNE request failed.");
     return result;
   }, [supabase]);
 
@@ -177,6 +177,14 @@ export default function AnneExecutivePage() {
           <div aria-live="polite" style={{ fontWeight: 700, fontSize: 13 }}>{status}</div>
         </div>
       </header>
+
+      {sessionReady && !snapshot && (
+        <section style={{ ...panel, maxWidth: 700, margin: "0 auto 20px" }}>
+          <h2 style={{ marginTop: 0 }}>ANNE service unavailable</h2>
+          <p style={{ opacity: .78 }}>{status}</p>
+          <button style={button} disabled={busy} onClick={refresh}>Retry connection</button>
+        </section>
+      )}
 
       {!sessionReady && (
         <section style={{ ...panel, maxWidth: 540, margin: "0 auto 20px" }}>

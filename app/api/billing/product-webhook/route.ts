@@ -3,22 +3,13 @@ import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import {
   isVerifiedWorkflowKitPurchase,
+  resolveWorkflowKitDeliveryConfig,
   shouldUpdateWorkflowKitLedger,
   verifyStripeSignature,
 } from "@/lib/workflow-brief-kit-integrity.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const WEBHOOK_CONFIG = {
-  livemode: true,
-  paymentLinkIds: [
-    "plink_1UGfrw0t6SDBlU8gNn6N5MwR",
-    "plink_1Uefex0t6SDBlU8gcLYeDNFb",
-  ],
-  productId: "prod_VHEKO9lALM6JKQ",
-  priceId: "price_1UGfrm0t6SDBlU8genTsVpTP",
-};
 
 type StripeEvent = {
   id?: string;
@@ -96,28 +87,31 @@ export async function POST(request: Request) {
 
   // Never trust the event snapshot alone for fulfillment. Retrieve the session
   // and its line items directly from Stripe before recording a paid order.
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
-  if (!/^(sk|rk)_live_/.test(stripeKey ?? "")) {
+  let verificationConfig;
+  try {
+    verificationConfig = resolveWorkflowKitDeliveryConfig(eventSessionId);
+  } catch {
     return NextResponse.json({ error: "Live Stripe verification is not configured." }, { status: 503 });
   }
+  if (!verificationConfig.livemode) return NextResponse.json({ received: true, ignored: true });
 
   try {
     const sessionResponse = await fetch(
       `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(eventSessionId)}`,
-      { headers: { Authorization: `Bearer ${stripeKey}` }, cache: "no-store" },
+      { headers: { Authorization: `Bearer ${verificationConfig.secretKey}` }, cache: "no-store" },
     );
     if (!sessionResponse.ok) throw new Error("Stripe session retrieval failed");
     const session = await sessionResponse.json();
 
     const itemsResponse = await fetch(
       `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(eventSessionId)}/line_items?limit=100`,
-      { headers: { Authorization: `Bearer ${stripeKey}` }, cache: "no-store" },
+      { headers: { Authorization: `Bearer ${verificationConfig.secretKey}` }, cache: "no-store" },
     );
     if (!itemsResponse.ok) throw new Error("Stripe line-item retrieval failed");
     const items = await itemsResponse.json();
 
     if (session.id !== eventSessionId ||
-        !isVerifiedWorkflowKitPurchase(session, items.data, WEBHOOK_CONFIG)) {
+        !isVerifiedWorkflowKitPurchase(session, items.data, verificationConfig)) {
       return NextResponse.json({ error: "Paid session does not match the verified live Workflow Brief Kit product and price." }, { status: 400 });
     }
 

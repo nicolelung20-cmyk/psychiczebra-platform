@@ -20,6 +20,8 @@ test("requires authentication and produces an approval-required fallback draft",
   assert.equal(job.body.status, "ready_for_review");
   assert.match(job.body.draft, /Ada/);
   assert.equal(job.body.provider, "fallback");
+  const usage = await request(server, "/v1/usage", { headers: auth });
+  assert.deepEqual(usage.body.execution, { active: 0, pending: 0, maxWorkers: 4 });
 });
 
 test("rejects malformed tickets", async (t) => {

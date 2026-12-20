@@ -22,7 +22,9 @@ async function owner(req: Request) {
   return user;
 }
 function needsApproval(text: string) {
-  return /\b(spend|purchase|buy|payment|payout|transfer|withdraw|refund|live trade|execute trade|credential|secret|api key|security policy|delete|drop table|production deploy|deploy to production|change billing)\b/i.test(text);
+  const sensitiveAction = /\b(spend|purchase|buy|payment|payout|transfer|withdraw|refund|charge|live trade|live trading|execute trade|place order|submit order|credential|secret|api key|security policy|delete|drop table|truncate|destroy|change billing)\b/i;
+  const productionChange = /\b(?:production|prod)\b.{0,80}\b(?:deploy(?:ment)?|release|migration|change|update|delete)\b|\b(?:deploy(?:ment)?|release|migration|change|update|delete)\b.{0,80}\b(?:production|prod)\b/i;
+  return sensitiveAction.test(text) || productionChange.test(text);
 }
 async function audit(userId: string, action: string, target: string | null, details: Record<string, unknown> = {}) {
   const { error } = await db.from("command_audit").insert({

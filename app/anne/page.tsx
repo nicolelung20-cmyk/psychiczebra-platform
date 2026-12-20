@@ -17,7 +17,7 @@ const field: React.CSSProperties = { width: "100%", borderRadius: 10, border: "1
 const button: React.CSSProperties = { border: "1px solid rgba(148,163,184,.35)", borderRadius: 10, padding: "10px 14px", fontWeight: 700, cursor: "pointer", background: "rgba(148,163,184,.12)", color: "inherit" };
 
 export default function AnneExecutivePage() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("nicolelung20@gmail.com");
   const [authMessage, setAuthMessage] = useState("");
   const [sessionReady, setSessionReady] = useState(false);
   const [status, setStatus] = useState("Connecting");

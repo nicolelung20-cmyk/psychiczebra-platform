@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { executeIndependent } from "../src/agent-execution.js";
+import { createExecutionQueue, executeIndependent } from "../src/agent-execution.js";
 
 test("runs independent tasks concurrently and returns results in input order", async () => {
   let started = 0;
@@ -93,4 +93,39 @@ test("rejects duplicate IDs and unsafe retry configuration before invoking work"
     /retrySafe/,
   );
   assert.equal(called, false);
+});
+
+
+test("persistent queue caps concurrent work and drains queued tasks", async () => {
+  const queue = createExecutionQueue({ maxWorkers: 2 });
+  let active = 0;
+  let peak = 0;
+  const work = (taskId) => queue.enqueue({
+    taskId,
+    run: async () => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      active -= 1;
+      return taskId;
+    },
+  });
+
+  const results = await Promise.all([work("a"), work("b"), work("c")]);
+  assert.deepEqual(results.map((result) => result.status), ["succeeded", "succeeded", "succeeded"]);
+  assert.equal(peak, 2);
+  assert.deepEqual(queue.snapshot(), { active: 0, pending: 0, maxWorkers: 2 });
+});
+
+test("queue continues after a failed task and reports sanitized status", async () => {
+  const queue = createExecutionQueue({ maxWorkers: 1 });
+  const results = await Promise.all([
+    queue.enqueue({ taskId: "bad", run: async () => { throw new Error("secret-value"); } }),
+    queue.enqueue({ taskId: "good", run: async () => "ok" }),
+  ]);
+
+  assert.equal(results[0].status, "failed");
+  assert.equal(results[0].errorCode, "Error");
+  assert.equal(JSON.stringify(results[0]).includes("secret-value"), false);
+  assert.equal(results[1].status, "succeeded");
 });

@@ -70,13 +70,16 @@ export default function AnneExecutivePage() {
   }, [request, supabase]);
 
   useEffect(() => {
-    refresh();
+    const refreshTimer = window.setTimeout(() => { void refresh(); }, 0);
     const client = supabase();
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       if (session) refresh();
       else { setSessionReady(false); setSnapshot(null); setStatus("Sign-in required"); }
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      window.clearTimeout(refreshTimer);
+      data.subscription.unsubscribe();
+    };
   }, [refresh, supabase]);
 
   async function signIn(event: FormEvent) {
@@ -178,7 +181,7 @@ export default function AnneExecutivePage() {
       {!sessionReady && (
         <section style={{ ...panel, maxWidth: 540, margin: "0 auto 20px" }}>
           <h2 style={{ marginTop: 0 }}>Owner authentication</h2>
-          <p style={{ opacity: .72, fontSize: 14 }}>ANNE's executive controls are restricted to the verified owner account.</p>
+          <p style={{ opacity: .72, fontSize: 14 }}>ANNE&apos;s executive controls are restricted to the verified owner account.</p>
           <form onSubmit={signIn} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <input style={{ ...field, flex: "1 1 220px" }} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Owner email" />
             <button style={button} disabled={busy}>Send secure link</button>

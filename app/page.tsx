@@ -12,6 +12,7 @@ export default function Home() {
           <span><strong>ELEVAT AI</strong><small>Elevated Associates LLC</small></span>
         </a>
         <nav className="footer-links" aria-label="Main navigation">
+          <Link href="/shop">Digital store</Link>
           <Link href="/free-check">Free check</Link>
           <a href="#kit">The kit</a>
           <a href={supportHref}>Support</a>

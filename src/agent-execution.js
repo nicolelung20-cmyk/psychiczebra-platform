@@ -21,6 +21,40 @@ function isTransient(error) {
     || TRANSIENT_CODES.has(error?.code);
 }
 
+function validateOptions({ maxWorkers, sleepFn, baseDelayMs }) {
+  if (!Number.isInteger(maxWorkers) || maxWorkers < 1 || maxWorkers > MAX_WORKERS) {
+    throw new RangeError("maxWorkers must be an integer from 1 to 8");
+  }
+  if (typeof sleepFn !== "function") throw new TypeError("sleepFn must be a function");
+  if (typeof baseDelayMs !== "number" || !Number.isFinite(baseDelayMs) || baseDelayMs < 0) {
+    throw new RangeError("baseDelayMs must be a finite non-negative number");
+  }
+}
+
+function validateTask(task, ids) {
+  if (!task || typeof task.taskId !== "string" || !task.taskId.trim()) {
+    throw new TypeError("each task requires a non-empty taskId");
+  }
+  if (ids.has(task.taskId)) throw new TypeError("taskId values must be unique");
+  ids.add(task.taskId);
+  if (typeof task.run !== "function") throw new TypeError("each task requires a run function");
+  const retrySafe = task.retrySafe ?? false;
+  const maxAttempts = task.maxAttempts ?? 1;
+  if (typeof retrySafe !== "boolean") throw new TypeError("retrySafe must be a boolean");
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > MAX_ATTEMPTS) {
+    throw new RangeError("maxAttempts must be an integer from 1 to 3");
+  }
+  if (!retrySafe && maxAttempts !== 1) {
+    throw new TypeError("maxAttempts greater than 1 requires retrySafe=true");
+  }
+}
+
+function validateTasks(tasks) {
+  if (!Array.isArray(tasks)) throw new TypeError("tasks must be an array");
+  const ids = new Set();
+  for (const task of tasks) validateTask(task, ids);
+}
+
 async function runOne(task, sleepFn, baseDelayMs) {
   const maxAttempts = task.maxAttempts ?? 1;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
@@ -62,10 +96,7 @@ async function runOne(task, sleepFn, baseDelayMs) {
 
 /**
  * Execute independent work units with bounded concurrency and stable result order.
- *
  * Callers must only submit tasks that do not depend on sibling mutable state.
- * Retries are disabled by default and require an explicit idempotency-safe
- * declaration from the caller.
  */
 export async function executeIndependent(
   tasks,
@@ -75,34 +106,9 @@ export async function executeIndependent(
     baseDelayMs = 100,
   } = {},
 ) {
-  if (!Array.isArray(tasks)) throw new TypeError("tasks must be an array");
-  if (!Number.isInteger(maxWorkers) || maxWorkers < 1 || maxWorkers > MAX_WORKERS) {
-    throw new RangeError("maxWorkers must be an integer from 1 to 8");
-  }
-  if (typeof sleepFn !== "function") throw new TypeError("sleepFn must be a function");
-  if (typeof baseDelayMs !== "number" || !Number.isFinite(baseDelayMs) || baseDelayMs < 0) {
-    throw new RangeError("baseDelayMs must be a finite non-negative number");
-  }
-
-  const ids = new Set();
-  for (const task of tasks) {
-    if (!task || typeof task.taskId !== "string" || !task.taskId.trim()) {
-      throw new TypeError("each task requires a non-empty taskId");
-    }
-    if (ids.has(task.taskId)) throw new TypeError("taskId values must be unique");
-    ids.add(task.taskId);
-    if (typeof task.run !== "function") throw new TypeError("each task requires a run function");
-    const retrySafe = task.retrySafe ?? false;
-    const maxAttempts = task.maxAttempts ?? 1;
-    if (typeof retrySafe !== "boolean") throw new TypeError("retrySafe must be a boolean");
-    if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > MAX_ATTEMPTS) {
-      throw new RangeError("maxAttempts must be an integer from 1 to 3");
-    }
-    if (!retrySafe && maxAttempts !== 1) {
-      throw new TypeError("maxAttempts greater than 1 requires retrySafe=true");
-    }
-  }
-
+  const options = { maxWorkers, sleepFn, baseDelayMs };
+  validateOptions(options);
+  validateTasks(tasks);
   if (tasks.length === 0) return [];
 
   const results = new Array(tasks.length);
@@ -118,4 +124,51 @@ export async function executeIndependent(
   const workerCount = Math.min(maxWorkers, tasks.length);
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
   return results;
+}
+
+/**
+ * A long-lived bounded queue for independently submitted jobs.
+ * enqueue() always resolves to a sanitized TaskExecution result.
+ */
+export function createExecutionQueue({
+  maxWorkers = 4,
+  sleepFn = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  baseDelayMs = 100,
+} = {}) {
+  const options = { maxWorkers, sleepFn, baseDelayMs };
+  validateOptions(options);
+  const pending = [];
+  let active = 0;
+
+  function drain() {
+    while (active < maxWorkers && pending.length > 0) {
+      const entry = pending.shift();
+      active += 1;
+      runOne(entry.task, sleepFn, baseDelayMs)
+        .then(entry.resolve)
+        .catch((error) => entry.resolve({
+          taskId: entry.task.taskId,
+          status: "failed",
+          attempts: 1,
+          errorCode: errorCode(error),
+        }))
+        .finally(() => {
+          active -= 1;
+          drain();
+        });
+    }
+  }
+
+  return {
+    enqueue(task) {
+      validateTask(task, new Set());
+      return new Promise((resolve) => {
+        pending.push({ task, resolve });
+        drain();
+      });
+    },
+    snapshot() {
+      return { active, pending: pending.length, maxWorkers };
+    },
+  };
 }

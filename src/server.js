@@ -3,6 +3,7 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createAutogroupMonitor } from "./autogroup247.js";
+import { createExecutionQueue } from "./agent-execution.js";
 
 const MAX_BODY_BYTES = 32_768;
 const WINDOW_MS = 60_000;
@@ -78,12 +79,14 @@ export function createApp(config = {}) {
   const jobs = new Map();
   const audit = [];
   const limits = new Map();
+  const executionQueue = createExecutionQueue({ maxWorkers: config.maxConcurrentDrafts ?? 4 });
   const autogroup = createAutogroupMonitor({ accounts: config.autogroupAccounts });
   const aiConfig = {
     openRouterKey: config.openRouterKey ?? process.env.OPENROUTER_API_KEY,
     model: config.model ?? process.env.OPENROUTER_MODEL ?? "anthropic/claude-opus-latest",
   };
   const auditEvent = (event, data = {}) => audit.push({ id: randomUUID(), event, at: new Date().toISOString(), ...data });
+  const errorCode = (error) => typeof error?.name === "string" && error.name.trim() ? error.name : "Error";
 
   async function serveDashboard(response) {
     const filename = fileURLToPath(new URL("../public/index.html", import.meta.url));
@@ -130,17 +133,22 @@ export function createApp(config = {}) {
         const job = { id: randomUUID(), status: "queued", createdAt: new Date().toISOString(), ticket: { customerName: ticket.customerName.trim(), message: ticket.message.trim(), tone: ticket.tone === "formal" ? "formal" : "friendly" } };
         jobs.set(job.id, job);
         auditEvent("ticket.queued", { jobId: job.id });
-        queueMicrotask(async () => {
-          job.status = "processing";
-          try {
-            const result = await generateDraft(job.ticket, aiConfig);
-            Object.assign(job, { status: "ready_for_review", ...result, completedAt: new Date().toISOString() });
-            auditEvent("draft.ready_for_review", { jobId: job.id, provider: result.provider });
-          } catch (error) {
-            job.status = "failed";
-            job.error = "Draft generation failed. Retry the ticket or check provider diagnostics.";
-            auditEvent("draft.failed", { jobId: job.id, reason: error.message });
-          }
+        void executionQueue.enqueue({
+          taskId: job.id,
+          run: async () => {
+            job.status = "processing";
+            try {
+              const result = await generateDraft(job.ticket, aiConfig);
+              Object.assign(job, { status: "ready_for_review", ...result, completedAt: new Date().toISOString() });
+              auditEvent("draft.ready_for_review", { jobId: job.id, provider: result.provider });
+              return { jobId: job.id, status: job.status };
+            } catch (error) {
+              job.status = "failed";
+              job.error = "Draft generation failed. Retry the ticket or check provider diagnostics.";
+              auditEvent("draft.failed", { jobId: job.id, reason: errorCode(error) });
+              throw error;
+            }
+          },
         });
         return json(response, 202, { id: job.id, status: job.status, reviewRequired: true });
       }
@@ -149,7 +157,7 @@ export function createApp(config = {}) {
         return job ? json(response, 200, job) : json(response, 404, { error: "Job not found" });
       }
       if (request.method === "GET" && url.pathname === "/v1/usage") {
-        return json(response, 200, { tickets: jobs.size, readyForReview: [...jobs.values()].filter((job) => job.status === "ready_for_review").length, failed: [...jobs.values()].filter((job) => job.status === "failed").length, windowLimit: REQUESTS_PER_WINDOW });
+        return json(response, 200, { tickets: jobs.size, readyForReview: [...jobs.values()].filter((job) => job.status === "ready_for_review").length, failed: [...jobs.values()].filter((job) => job.status === "failed").length, windowLimit: REQUESTS_PER_WINDOW, execution: executionQueue.snapshot() });
       }
       if (request.method === "GET" && url.pathname === "/v1/audit") return json(response, 200, { events: audit.slice(-100).reverse() });
       return json(response, 404, { error: "Not found" });

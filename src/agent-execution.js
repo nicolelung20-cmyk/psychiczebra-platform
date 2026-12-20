@@ -144,18 +144,20 @@ export function createExecutionQueue({
     while (active < maxWorkers && pending.length > 0) {
       const entry = pending.shift();
       active += 1;
-      runOne(entry.task, sleepFn, baseDelayMs)
-        .then(entry.resolve)
-        .catch((error) => entry.resolve({
+      const settle = (result) => {
+        active -= 1;
+        entry.resolve(result);
+        drain();
+      };
+      runOne(entry.task, sleepFn, baseDelayMs).then(
+        settle,
+        (error) => settle({
           taskId: entry.task.taskId,
           status: "failed",
           attempts: 1,
           errorCode: errorCode(error),
-        }))
-        .finally(() => {
-          active -= 1;
-          drain();
-        });
+        }),
+      );
     }
   }
 

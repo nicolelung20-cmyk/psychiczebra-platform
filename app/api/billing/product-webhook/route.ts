@@ -32,8 +32,10 @@ export async function GET(request: Request) {
   if (!bearerMatches(request, process.env.ANNE_FULFILLMENT_POLL_TOKEN)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
+  let stage = "service_client_init";
   try {
     const supabase = createServiceClient();
+    stage = "queue_query";
     const { data, error } = await supabase
       .from("revenue_transactions")
       .select("stripe_session_id, product, amount_cents, currency, status, updated_at")
@@ -55,7 +57,13 @@ export async function GET(request: Request) {
         ledger_status: row.status,
       })),
     }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
-  } catch {
+  } catch (error) {
+    const detail = error && typeof error === "object" ? error as { name?: unknown; code?: unknown } : {};
+    console.error("[anne-fulfillment-poll] queue read failed", {
+      stage,
+      error_name: typeof detail.name === "string" ? detail.name.slice(0, 80) : "UnknownError",
+      error_code: typeof detail.code === "string" ? detail.code.slice(0, 40) : undefined,
+    });
     return NextResponse.json({ error: "Could not read the paid order queue." }, { status: 503 });
   }
 }

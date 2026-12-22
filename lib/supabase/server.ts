@@ -1,4 +1,6 @@
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { createServiceRoleToken } from "./service-role-token.mjs";
 
 function getPublicSettings() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,10 +16,14 @@ export function createUserClient(accessToken: string) {
 
 export function createServiceClient() {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  // Prefer the legacy service-role JWT when both are configured. The current
-  // production SUPABASE_SECRET_KEY is rejected by Supabase with bad_checksum;
-  // retaining it as a fallback preserves support for projects using only new keys.
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  const configuredKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  const jwtSecret = process.env.SUPABASE_JWT_SECRET;
+  // Production currently rejects the configured sb_secret key with bad_checksum.
+  // When the legacy project JWT secret is available, mint a short-lived server-only
+  // service_role token instead of sending the malformed API key.
+  const key = jwtSecret && (!configuredKey || configuredKey.startsWith("sb_secret_"))
+    ? createServiceRoleToken(jwtSecret)
+    : configuredKey;
   if (!url || !key) throw new Error("Supabase service credentials are not configured.");
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }

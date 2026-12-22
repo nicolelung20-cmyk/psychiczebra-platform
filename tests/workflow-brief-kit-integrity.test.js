@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
+import { createServiceRoleToken } from "../lib/supabase/service-role-token.mjs";
 import {
   isVerifiedWorkflowKitPurchase,
   isVerifiedWorkflowKitLedgerRecord,
@@ -10,6 +11,25 @@ import {
   verifyStripeSignature,
   recordWorkflowKitDelivery,
 } from "../lib/workflow-brief-kit-integrity.mjs";
+
+test("mints a short-lived service_role JWT from the project signing secret", () => {
+  const signingSecret = "fixture-only-supabase-jwt-signing-secret";
+  const issuedAt = 1_800_000_000;
+  const token = createServiceRoleToken(signingSecret, issuedAt);
+  const [headerPart, payloadPart, signature] = token.split(".");
+  const header = JSON.parse(Buffer.from(headerPart, "base64url").toString("utf8"));
+  const payload = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8"));
+  const expected = createHmac("sha256", signingSecret)
+    .update(headerPart + "." + payloadPart)
+    .digest("base64url");
+  assert.deepEqual(header, { alg: "HS256", typ: "JWT" });
+  assert.equal(payload.iss, "supabase");
+  assert.equal(payload.aud, "authenticated");
+  assert.equal(payload.role, "service_role");
+  assert.equal(payload.iat, issuedAt);
+  assert.equal(payload.exp, issuedAt + 300);
+  assert.equal(signature, expected);
+});
 
 const now = 1_800_000_000;
 const secret = "whsec_test_fixture_only";
